@@ -1,0 +1,7 @@
+# gitleaks: the defaults, but for vendored third-party code.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Vendored, minified third-party code"
+paths = ['''mdqlPreview/Resources/mermaid\.min\.js''']
