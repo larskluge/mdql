@@ -72,7 +72,8 @@
 # - github.token    → use GITHUB_TOKEN env var instead
 
 sync:
-    remote: "git+ssh://beads/~/beads-remotes/mdql.git"
+    remote: "git+ssh://beads/~/repos/mdql.git"
+# remote: "git+ssh://beads/~/beads-remotes/mdql.git"
 audit:
     enabled: false
 dolt:
