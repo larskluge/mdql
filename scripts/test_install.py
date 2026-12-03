@@ -2,13 +2,14 @@
 
     python3 -m unittest discover -s scripts -p 'test_*.py'
 
-The script copies a build into /Applications, edits the LaunchServices database, and quits
-and relaunches the viewer. Here it installs into a scratch directory (MDQL_INSTALL_DIR),
-`lsregister` is a stub (MDQL_LSREGISTER), and `pgrep`, `lsof`, `osascript`, `open`,
-`codesign`, `qlmanage` and `sleep` are stubs on PATH. A running viewer is a real process,
-a `sleep`, so that whether it was quit is a fact about a pid rather than a line in a log.
-`make check-registrations`, the check `make install` makes after it, reads the same stub.
-Nothing here touches /Applications, LaunchServices, or an mdql that is really running.
+The script copies a build into /Applications, edits the LaunchServices database, and
+quits and relaunches the viewer. Here it installs into a scratch directory
+(MDQL_INSTALL_DIR), `lsregister` is a stub (MDQL_LSREGISTER), and `pgrep`, `lsof`,
+`osascript`, `open`, `codesign`, `qlmanage` and `sleep` are stubs on PATH. A running
+viewer is a real process, a `sleep`, so that whether it was quit is a fact about a pid
+rather than a line in a log. `make check-registrations`, the check `make install` makes
+after it, reads the same stub. Nothing here touches /Applications, LaunchServices, or an
+mdql that is really running.
 """
 
 import os
@@ -48,8 +49,9 @@ cat "$FAKE/lsof/$pid"
 """
 
 # A quit request. Addressed by pid (a number as the last argument) it reaches that
-# process. Addressed by name, `quit app "mdql"`, it reaches one process of that name, the
-# most recently launched, and exits 0 whatever else is running: what AppleScript does.
+# process. Addressed by name, `quit app "mdql"`, it reaches one process of that name,
+# the most recently launched, and exits 0 whatever else is running: what AppleScript
+# does.
 FAKE_OSASCRIPT = """#!/bin/sh
 for last; do :; done
 case "$last" in
@@ -58,7 +60,10 @@ case "$last" in
 esac
 case "$(cat "$FAKE/quit/$pid" 2>/dev/null)" in
 ignored) exit 0 ;;
-refused) echo "execution error: Error: fake osascript refuses pid $pid (-2700)" >&2; exit 1 ;;
+refused)
+    echo "execution error: Error: fake osascript refuses pid $pid (-2700)" >&2
+    exit 1
+    ;;
 esac
 kill "$pid"
 """
@@ -100,20 +105,35 @@ DOES_NOTHING = "#!/bin/sh\nexit 0\n"
 
 def lsof_output(pid, documents):
     """`lsof -p <pid> +fg -F ftGn` for a viewer showing `documents`, as macOS prints it:
-    the executable, stdio, the files Metal and WebKit keep open, a watched directory, and
-    each document, the only regular files opened event-only (O_EVTONLY, 0x8000)."""
+    the executable, stdio, the files Metal and WebKit keep open, a watched directory,
+    and each document, the only regular files opened event-only (O_EVTONLY, 0x8000)."""
     files = [
         ("cwd", "DIR", None, "/"),
         ("txt", "REG", None, "/Applications/mdql.app/Contents/MacOS/mdql"),
         ("0", "CHR", "0x1", "/dev/null"),
         ("3", "unix", "0x3", "->0x71d9d78d86b39ebc"),
-        ("4", "REG", "0x1", "/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/default.metallib"),
+        (
+            "4",
+            "REG",
+            "0x1",
+            "/System/Library/Extensions/AppleMetalOpenGLRenderer.bundle/Contents/Resources/default.metallib",
+        ),
         ("5", "DIR", "0x8000", "/Users/ada/Notes"),
     ]
     files += [(str(6 + n), "REG", "0x8001", str(d)) for n, d in enumerate(documents)]
     files += [
-        ("30", "REG", "0x10003", "/Users/ada/Library/WebKit/com.mdql.app/WebsiteData/EnhancedSecurity/EnhancedSecuritySites.db-wal"),
-        ("31", "REG", "0x3", "/Users/ada/Library/WebKit/com.mdql.app/WebsiteData/EnhancedSecurity/EnhancedSecuritySites.db"),
+        (
+            "30",
+            "REG",
+            "0x10003",
+            "/Users/ada/Library/WebKit/com.mdql.app/WebsiteData/EnhancedSecurity/EnhancedSecuritySites.db-wal",
+        ),
+        (
+            "31",
+            "REG",
+            "0x3",
+            "/Users/ada/Library/WebKit/com.mdql.app/WebsiteData/EnhancedSecurity/EnhancedSecuritySites.db",
+        ),
     ]
     lines = [f"p{pid}"]
     for descriptor, kind, flags, name in files:
@@ -139,14 +159,20 @@ class InstallTests(unittest.TestCase):
         for override in ("MDQL_INSTALL_DIR", "MDQL_LSREGISTER"):
             if override not in source:
                 raise AssertionError(
-                    f"install.sh no longer reads {override}: run here, it would install "
-                    "into the real /Applications and LaunchServices.")
+                    f"install.sh no longer reads {override}: run here, it would "
+                    "install into the real /Applications and LaunchServices."
+                )
         cls._tmp = tempfile.TemporaryDirectory()
         cls.bin = Path(cls._tmp.name)
         stubs = {
-            "pgrep": FAKE_PGREP, "lsof": FAKE_LSOF, "osascript": FAKE_OSASCRIPT,
-            "open": FAKE_OPEN, "lsregister": FAKE_LSREGISTER, "sleep": FAKE_SLEEP,
-            "codesign": FAKE_CODESIGN, "qlmanage": DOES_NOTHING,
+            "pgrep": FAKE_PGREP,
+            "lsof": FAKE_LSOF,
+            "osascript": FAKE_OSASCRIPT,
+            "open": FAKE_OPEN,
+            "lsregister": FAKE_LSREGISTER,
+            "sleep": FAKE_SLEEP,
+            "codesign": FAKE_CODESIGN,
+            "qlmanage": DOES_NOTHING,
         }
         for name, body in stubs.items():
             stub = cls.bin / name
@@ -193,14 +219,23 @@ class InstallTests(unittest.TestCase):
 
     def viewer(self, *documents, quit=None):
         """Start a viewer showing `documents`. `quit` is how it answers a quit request:
-        "ignored" (it carries on, as one that hangs does) or "refused" (the request itself
-        fails); by default it quits."""
-        # Started by a shell that exits at once, so the viewer is nobody's child here and
-        # is gone when killed, instead of lingering as a zombie this process must reap.
-        pid = int(subprocess.run(
-            ["/bin/sh", "-c", "/bin/sleep 300 </dev/null >/dev/null 2>&1 & echo $!"],
-            check=True, capture_output=True, text=True,
-        ).stdout)
+        "ignored" (it carries on, as one that hangs does) or "refused" (the request
+        itself fails); by default it quits."""
+        # Started by a shell that exits at once, so the viewer is nobody's child here
+        # and is gone when killed, instead of lingering as a zombie this process must
+        # reap.
+        pid = int(
+            subprocess.run(
+                [
+                    "/bin/sh",
+                    "-c",
+                    "/bin/sleep 300 </dev/null >/dev/null 2>&1 & echo $!",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout
+        )
         with (self.fake / "viewers").open("a") as viewers:
             viewers.write(f"{pid}\n")
         (self.fake / "lsof" / str(pid)).write_text(lsof_output(pid, documents))
@@ -220,7 +255,11 @@ class InstallTests(unittest.TestCase):
         if skip_launch:
             environment["SKIP_LAUNCH"] = "1"
         return subprocess.run(
-            [str(SCRIPT), str(self.built)], env=environment, capture_output=True, text=True,
+            [str(SCRIPT), str(self.built)],
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
         )
 
     def installed(self, **options):
@@ -230,7 +269,9 @@ class InstallTests(unittest.TestCase):
 
     def opened(self):
         """The arguments of each `open`, in order."""
-        calls = sorted((self.fake / "opened").iterdir(), key=lambda call: int(call.name))
+        calls = sorted(
+            (self.fake / "opened").iterdir(), key=lambda call: int(call.name)
+        )
         return [call.read_text().splitlines() for call in calls]
 
     def lines(self, name):
@@ -260,7 +301,9 @@ class InstallTests(unittest.TestCase):
         (self.fake / "codesign-fails").touch()
         result = self.install()
         self.assertNotEqual(result.returncode, 0, result.stdout)
-        self.assertIn(f"codesign: fake cannot sign --force --sign - {self.app}", result.stderr)
+        self.assertIn(
+            f"codesign: fake cannot sign --force --sign - {self.app}", result.stderr
+        )
         self.assertIn(f"could not re-sign {self.app}", result.stderr)
         self.assertEqual(self.lines("registered"), [])
 
@@ -283,9 +326,10 @@ class InstallTests(unittest.TestCase):
             self.assertIn(document, result.stdout)
 
     def test_two_running_viewers_are_both_replaced(self):
-        # 2026-10-13: a viewer launched from a test build was running beside the one from
-        # /Applications. A quit addressed to "mdql" reached the newer of the two, and the
-        # older one, with the documents, went on running the build just replaced.
+        # 2026-10-13: a viewer launched from a test build was running beside the one
+        # from /Applications. A quit addressed to "mdql" reached the newer of the two,
+        # and the older one, with the documents, went on running the build just
+        # replaced.
         notes = self.document("notes.md")
         plan = self.document("plan.md")
         draft = self.document("draft.md")
@@ -359,7 +403,9 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.opened(), [])
         self.assertNotIn("Not reopening", result.stdout + result.stderr)
 
-    def test_the_documents_of_a_viewer_that_quit_come_back_though_another_would_not(self):
+    def test_the_documents_of_a_viewer_that_quit_come_back_though_another_would_not(
+        self,
+    ):
         notes = self.document("notes.md")
         plan = self.document("plan.md")
         stuck = self.viewer(notes, quit="ignored")
@@ -398,7 +444,8 @@ class InstallTests(unittest.TestCase):
     # ---- LaunchServices registrations ---------------------------------------------
 
     def register(self, *paths):
-        """Write the lines of `lsregister -dump` that the script reads, one per bundle."""
+        """Write the lines of `lsregister -dump` that the script reads, one per
+        bundle."""
         dump = "".join(
             f"path:                       {path} (0x{0x7288 + 4 * n:x})\n"
             for n, path in enumerate(paths)
@@ -409,7 +456,10 @@ class InstallTests(unittest.TestCase):
         strays = [
             "/Users/ada/Library/Developer/Xcode/DerivedData/mdql-atkyhyac/Build/Products/Debug/mdql.app",
             "/Users/ada/code/mdql/build/mdql/Build/Products/Release/mdql.app",
-            "/Users/ada/worktrees/mdql/gone (2)/build/mdql/Build/Products/Release/mdql.app",
+            (
+                "/Users/ada/worktrees/mdql/gone (2)"
+                "/build/mdql/Build/Products/Release/mdql.app"
+            ),
             "/private/var/folders/rl/abc/T/tmp.p9qANxAMYW/mdql-0.1.0/mdql.app",
         ]
         self.register(
@@ -422,7 +472,9 @@ class InstallTests(unittest.TestCase):
             "/Users/ada/Library/WebKit/com.mdql.app",
         )
         self.installed()
-        unregistered = [path for path in self.lines("unregistered") if path.endswith("/mdql.app")]
+        unregistered = [
+            path for path in self.lines("unregistered") if path.endswith("/mdql.app")
+        ]
         self.assertEqual(sorted(unregistered), sorted(strays))
         self.assertEqual(self.lines("registered"), [self.app])
 
@@ -434,27 +486,36 @@ class InstallTests(unittest.TestCase):
         self.assertIn("lsregister: fake cannot unregister", result.stderr)
         self.assertRegex(result.stderr, rf"warning: .*{stray}")
 
-    # ---- `make install`'s check of what is left registered -----------------------------
+    # ---- `make install`'s check of what is left registered ------------------------
 
     def check_registrations(self):
         return subprocess.run(
-            ["make", "--no-print-directory", "-C", str(SCRIPT.parent.parent),
-             "check-registrations", f"LSREGISTER={self.bin / 'lsregister'}"],
-            env=dict(os.environ, FAKE=str(self.fake)), capture_output=True, text=True,
+            [
+                "make",
+                "--no-print-directory",
+                "-C",
+                str(SCRIPT.parent.parent),
+                "check-registrations",
+                f"LSREGISTER={self.bin / 'lsregister'}",
+            ],
+            env=dict(os.environ, FAKE=str(self.fake)),
+            capture_output=True,
+            text=True,
+            check=False,
         )
 
     # What LaunchServices lists on a Mac where only the installed mdql is registered:
     # the bundle and its extension, and folders named for the bundle id, which are no
     # bundles: the viewer's temp folder (2026-11-27, reported as stale by every install)
     # and its WebKit processes', its container's Application Scripts and WebKit data.
-    INSTALLED = [
+    INSTALLED = (
         "/Applications/mdql.app",
         "/Applications/mdql.app/Contents/PlugIns/mdqlPreview.appex",
         "/private/var/folders/rl/abc/T/com.mdql.app",
         "/private/var/folders/rl/abc/T/com.apple.WebKit.WebContent+com.mdql.app",
         "/Users/ada/Library/Application Scripts/com.mdql.app",
         "/Users/ada/Library/WebKit/com.mdql.app",
-    ]
+    )
 
     def test_folders_named_for_the_bundle_id_are_not_stale_registrations(self):
         self.register(*self.INSTALLED)
@@ -464,17 +525,24 @@ class InstallTests(unittest.TestCase):
 
     def test_another_registered_mdql_is_reported_stale(self):
         stray = "/Users/ada/code/mdql/build/mdql/Build/Products/Release/mdql.app"
-        self.register(*self.INSTALLED, stray, f"{stray}/Contents/PlugIns/mdqlPreview.appex")
+        self.register(
+            *self.INSTALLED, stray, f"{stray}/Contents/PlugIns/mdqlPreview.appex"
+        )
         result = self.check_registrations()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(result.stdout, f"WARN: Stale lsregister entries found:\n  {stray}\n")
+        self.assertEqual(
+            result.stdout, f"WARN: Stale lsregister entries found:\n  {stray}\n"
+        )
 
     def test_registrations_that_cannot_be_read_fail_the_check(self):
         (self.fake / "registrations").unlink()
         result = self.check_registrations()
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("OK", result.stdout)
-        self.assertIn("could not read the LaunchServices registrations", result.stdout + result.stderr)
+        self.assertIn(
+            "could not read the LaunchServices registrations",
+            result.stdout + result.stderr,
+        )
         self.assertIn("No such file or directory", result.stdout + result.stderr)
 
 

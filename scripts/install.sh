@@ -46,17 +46,18 @@ quit_viewer() { # <pid>
     osascript -l JavaScript -e 'ObjC.import("AppKit")
 function run(argv) {
     const app = $.NSRunningApplication.runningApplicationWithProcessIdentifier(Number(argv[0]))
-    if (app.isNil()) throw new Error(`no running application has pid ${argv[0]}`)
-    if (!app.terminate) throw new Error(`pid ${argv[0]} could not be sent a quit request`)
+    if (app.isNil()) throw new Error("no running application has pid " + argv[0])
+    if (!app.terminate) throw new Error("pid " + argv[0] + " could not be sent a quit request")
 }' "$1"
 }
 
-# Quit the given viewers and wait for each to go, which takes a fraction of a second
-# unless the viewer cannot answer at all: one that hangs, or is stopped in a debugger.
-# Prints the pids still running after 5 s, and says why on stderr.
-quit_viewers() { # <pid>...
+# Quit the viewers whose pids are given, as viewer_pids prints them, and wait for each
+# to go, which takes a fraction of a second unless the viewer cannot answer at all: one
+# that hangs, or is stopped in a debugger. Prints the pids still running after 5 s, and
+# says why on stderr.
+quit_viewers() { # <pids>
     local pid error tries
-    for pid in "$@"; do
+    for pid in $1; do
         error="$(quit_viewer "$pid" 2>&1)" || true # reported below, if the viewer is still there
         tries=50
         while kill -0 "$pid" 2>/dev/null; do
@@ -79,7 +80,7 @@ quit_viewers() { # <pid>...
     exit 1
 }
 mkdir -p "$INSTALL_DIR"
-rm -rf "$INSTALL_DIR/$APP_NAME"
+rm -rf "${INSTALL_DIR:?}/${APP_NAME:?}"
 cp -R "$BUILT_PRODUCTS_DIR/$APP_NAME" "$INSTALL_DIR/$APP_NAME"
 signed="$(codesign --force --sign - "$INSTALL_DIR/$APP_NAME" 2>&1)" || {
     printf '%s\n' "$signed" >&2
@@ -142,7 +143,7 @@ else
         done <<<"$documents"
     done
 
-    stale="$(quit_viewers $running)"
+    stale="$(quit_viewers "$running")"
     stale="${stale//$'\n'/ }"
 
     # What the viewers that quit were showing, each document once. A viewer that is
@@ -172,7 +173,7 @@ else
     elif [ -z "$stale" ]; then
         open "$INSTALL_DIR/$APP_NAME"
         sleep 2
-        [ -z "$(quit_viewers $(viewer_pids))" ] || exit 1
+        [ -z "$(quit_viewers "$(viewer_pids)")" ] || exit 1
     fi
 
     if [ -n "$stale" ]; then

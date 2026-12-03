@@ -52,7 +52,8 @@ class HeadingTests(unittest.TestCase):
 
     def test_summary_strips_the_prefix_and_the_pr_number(self):
         self.assertEqual(
-            summary("fix(preview): HTML-escape code blocks (#11)"), "HTML-escape code blocks"
+            summary("fix(preview): HTML-escape code blocks (#11)"),
+            "HTML-escape code blocks",
         )
         self.assertEqual(summary("Polish the app shell"), "Polish the app shell")
 
@@ -79,11 +80,15 @@ class RenderTests(unittest.TestCase):
         )
 
     def test_a_release_with_nothing_to_list_carries_its_note(self):
-        got = render_release(Version(1, 0, 0), "2026-11-22", commits("docs: a"), "Why it moved.")
+        got = render_release(
+            Version(1, 0, 0), "2026-11-22", commits("docs: a"), "Why it moved."
+        )
         self.assertEqual(got, "## 1.0.0 — 2026-11-22\n\nWhy it moved.\n")
 
     def test_the_new_section_goes_above_the_releases_below_the_preamble(self):
-        existing = "# Changelog\n\nWritten on release.\n\n## 0.1.0 — 2026-08-20\n\n- first\n"
+        existing = (
+            "# Changelog\n\nWritten on release.\n\n## 0.1.0 — 2026-08-20\n\n- first\n"
+        )
         got = prepend_release(existing, "## 0.2.7 — 2026-11-22\n\n### Fixed\n- a\n")
         self.assertEqual(
             got,
@@ -93,7 +98,9 @@ class RenderTests(unittest.TestCase):
         )
 
     def test_it_seeds_a_header_when_there_is_no_file_yet(self):
-        self.assertEqual(prepend_release("", "## 0.1.0 — x\n"), "# Changelog\n\n## 0.1.0 — x\n")
+        self.assertEqual(
+            prepend_release("", "## 0.1.0 — x\n"), "# Changelog\n\n## 0.1.0 — x\n"
+        )
 
     def test_the_previous_release_is_the_newest_section(self):
         text = "# Changelog\n\n## 0.2.7 — b\n\n- x\n\n## 0.1.0 — a\n"
@@ -128,7 +135,9 @@ class CutTests(unittest.TestCase):
         # 0.1.0, released; then history up to the v0.2.6 baseline, which is a version
         # and not a release: CHANGELOG.md has no section for it.
         self.changelog = self.root / "CHANGELOG.md"
-        self.changelog.write_text(self.PREAMBLE + "\n## 0.1.0 — 2026-08-20\n\n- the first build\n")
+        self.changelog.write_text(
+            self.PREAMBLE + "\n## 0.1.0 — 2026-08-20\n\n- the first build\n"
+        )
         (self.root / "README.md").write_text("mdql\n")
         self.git("add", "-A")
         self.git("commit", "-m", "Import the tree")
@@ -174,18 +183,22 @@ class CutTests(unittest.TestCase):
         today = datetime.date.today().isoformat()
         self.assertEqual(
             self.changelog.read_text(),
-            self.PREAMBLE
-            + f"\n## 0.2.7 — {today}\n"
+            self.PREAMBLE + f"\n## 0.2.7 — {today}\n"
             "\n### Added\n- hide the viewer with ⌘H\n"
             "\n### Fixed\n- checkbox toggles flip the right task\n"
             "\n### Other\n- Fix the install path\n"
             "\n## 0.1.0 — 2026-08-20\n\n- the first build\n",
         )
-        self.assertEqual(self.git("log", "-1", "--format=%s").strip(), "chore(release): 0.2.7")
         self.assertEqual(
-            self.git("show", "--name-only", "--format=", "HEAD").split(), ["CHANGELOG.md"]
+            self.git("log", "-1", "--format=%s").strip(), "chore(release): 0.2.7"
         )
-        self.assertEqual(self.git("cat-file", "-t", "v0.2.7").strip(), "tag", "annotated")
+        self.assertEqual(
+            self.git("show", "--name-only", "--format=", "HEAD").split(),
+            ["CHANGELOG.md"],
+        )
+        self.assertEqual(
+            self.git("cat-file", "-t", "v0.2.7").strip(), "tag", "annotated"
+        )
         self.assertEqual(self.git("rev-parse", "v0.2.7^{commit}").strip(), self.head())
         self.assertIn("Nothing has been pushed", out)
 
@@ -256,7 +269,9 @@ class CutTests(unittest.TestCase):
         self.commit("docs: b")
         code, _, err = self.run_main("--major", "1")
         self.assertEqual(code, 0, err)
-        self.assertIn("No user-visible changes; the major moved to 1.", self.changelog.read_text())
+        self.assertIn(
+            "No user-visible changes; the major moved to 1.", self.changelog.read_text()
+        )
 
     def test_a_changelog_with_edits_is_refused_by_state(self):
         self.commit("fix: a")
@@ -288,7 +303,8 @@ class CutTests(unittest.TestCase):
         code, _, err = self.run_main()
         self.assertEqual(code, 0, err)
         self.assertEqual(
-            self.git("show", "--name-only", "--format=", "HEAD").split(), ["CHANGELOG.md"]
+            self.git("show", "--name-only", "--format=", "HEAD").split(),
+            ["CHANGELOG.md"],
         )
         self.assertIn("?? other.md", self.git("status", "--porcelain"))
 

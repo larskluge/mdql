@@ -71,7 +71,8 @@ enum MermaidRuntime {
         func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
             let requested = urlSchemeTask.request.url
             guard requested == MermaidRuntime.scriptURL else {
-                MermaidRuntime.log.error("Refused \(requested?.absoluteString ?? "no URL", privacy: .public): mdql serves only its Mermaid runtime")
+                let shown = requested?.absoluteString ?? "no URL"
+                MermaidRuntime.log.error("Refused \(shown, privacy: .public): mdql serves only its Mermaid runtime")
                 urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
                 return
             }
@@ -80,13 +81,15 @@ enum MermaidRuntime {
                 guard let file = MermaidRuntime.runtimeFileURL else { throw URLError(.fileDoesNotExist) }
                 runtime = try Data(contentsOf: file, options: .alwaysMapped)
             } catch {
-                MermaidRuntime.log.error("Could not read mermaid.min.js: \(String(describing: error), privacy: .public)")
+                MermaidRuntime.log.error(
+                    "Could not read mermaid.min.js: \(String(describing: error), privacy: .public)")
                 urlSchemeTask.didFailWithError(error)
                 return
             }
             let glue = Data(MermaidRuntime.glue.utf8)
             urlSchemeTask.didReceive(URLResponse(url: MermaidRuntime.scriptURL, mimeType: "text/javascript",
-                                                 expectedContentLength: runtime.count + glue.count, textEncodingName: "utf-8"))
+                                                 expectedContentLength: runtime.count + glue.count,
+                                                 textEncodingName: "utf-8"))
             urlSchemeTask.didReceive(runtime)
             urlSchemeTask.didReceive(glue)
             urlSchemeTask.didFinish()
@@ -249,7 +252,9 @@ enum MermaidRuntime {
                     document.querySelectorAll('.markdown-body .mdql-mermaid[data-mdql-source]').forEach(function(div) {
                         // One whose redraw failed is right again in the theme it was drawn in.
                         if (div.getAttribute('data-mdql-theme') === mermaidTheme) { clearFailure(div); return; }
-                        renderMermaid(div, div.getAttribute('data-mdql-source')).catch(function(err) { showFailure(div, err); });
+                        renderMermaid(div, div.getAttribute('data-mdql-source')).catch(function(err) {
+                            showFailure(div, err);
+                        });
                     });
                 });
                 window.__mdqlDiagramsSettled = renderDiagrams();

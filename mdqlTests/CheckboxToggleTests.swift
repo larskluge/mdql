@@ -22,7 +22,7 @@ final class CheckboxToggleTests: XCTestCase {
     }
 
     private func read() throws -> String {
-        try String(decoding: Data(contentsOf: tempURL), as: UTF8.self)
+        try XCTUnwrap(String(bytes: Data(contentsOf: tempURL), encoding: .utf8))
     }
 
     // MARK: - Setting a marker
@@ -114,7 +114,10 @@ final class CheckboxToggleTests: XCTestCase {
         defer {
             try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: tempURL.path)
         }
-        XCTAssertEqual(CheckboxToggle.toggle(fileAt: tempURL, offset: 3, checked: true), .failed(PlainError("the file is read-only")))
+        XCTAssertEqual(
+            CheckboxToggle.toggle(fileAt: tempURL, offset: 3, checked: true),
+            .failed(PlainError("the file is read-only"))
+        )
         XCTAssertEqual(try read(), original)
     }
 }

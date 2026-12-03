@@ -10,7 +10,7 @@ import Cocoa
 /// later changes from disk. The document is never edited.
 final class MarkdownDocument: NSDocument {
 
-    override class var autosavesInPlace: Bool { false }
+    override static var autosavesInPlace: Bool { false }
 
     override var isDocumentEdited: Bool { false }
 
@@ -18,10 +18,10 @@ final class MarkdownDocument: NSDocument {
     private var text: MarkdownText?
 
     override func makeWindowControllers() {
-        let wc = DocumentWindowController()
-        addWindowController(wc)
+        let windowController = DocumentWindowController()
+        addWindowController(windowController)
         if let url = fileURL, let text {
-            wc.load(text.string, encoding: text.encoding, readFrom: url)
+            windowController.load(text.string, encoding: text.encoding, readFrom: url)
         }
     }
 

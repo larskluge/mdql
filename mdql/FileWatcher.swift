@@ -111,7 +111,8 @@ final class FileWatcher {
 
     private func watch(_ fileDescriptor: Int32, for events: DispatchSource.FileSystemEvent,
                        handler: @escaping (DispatchSource.FileSystemEvent) -> Void) {
-        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fileDescriptor, eventMask: events, queue: .main)
+        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fileDescriptor, eventMask: events,
+                                                               queue: .main)
         source.setEventHandler { [weak source] in
             guard let source else { return }
             handler(source.data)

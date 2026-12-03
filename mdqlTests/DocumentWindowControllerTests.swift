@@ -84,7 +84,9 @@ final class DocumentWindowControllerTests: XCTestCase {
 
         try evaluate("document.querySelector('a').click(); true", in: page)
         try waitUntil("!!document.getElementById('mdql-back') && document.readyState === 'complete'", in: page)
-        let backTop = try XCTUnwrap(evaluate("document.getElementById('mdql-back').getBoundingClientRect().top", in: page) as? Double)
+        let backTop = try XCTUnwrap(
+            evaluate("document.getElementById('mdql-back').getBoundingClientRect().top", in: page) as? Double
+        )
         XCTAssertEqual(backTop, Double(titlebar) + 20, accuracy: 0.5, "20 px below the titlebar's bottom edge")
 
         let close = try XCTUnwrap(window.standardWindowButton(.closeButton))
@@ -104,6 +106,7 @@ final class DocumentWindowControllerTests: XCTestCase {
             XCTAssertNotNil(weakWebController)
         }
         XCTAssertNil(weakWindowController, "DocumentWindowController should deallocate")
-        XCTAssertNil(weakWebController, "MarkdownWebController should deallocate when DocumentWindowController deallocates")
+        XCTAssertNil(weakWebController,
+                     "MarkdownWebController should deallocate when DocumentWindowController deallocates")
     }
 }

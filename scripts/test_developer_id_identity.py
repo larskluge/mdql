@@ -5,8 +5,9 @@
 The script asks `security` which identities are valid and reads each one's certificate
 with `openssl`. Here `security` is a stub on PATH that lists throwaway certificates made
 for the run: fictional people and teams, issued by two stand-in authorities that carry
-the real ones' names, "Developer ID Certification Authority" with OU "Apple Certification
-Authority" (expires 2027-02-01) and with OU "G2". Nothing reads or writes a real keychain.
+the real ones' names, "Developer ID Certification Authority" with OU "Apple
+Certification Authority" (expires 2027-02-01) and with OU "G2". Nothing reads or writes
+a real keychain.
 """
 
 import os
@@ -56,9 +57,19 @@ class DeveloperIDIdentityTests(unittest.TestCase):
         security.chmod(0o755)
         for unit in (PREVIOUS, G2):
             openssl(
-                "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "3650",
-                "-subj", f"/CN=Developer ID Certification Authority/OU={unit}/O=Apple Inc./C=US",
-                "-keyout", f"{unit}.key", "-out", f"{unit}.pem",
+                "req",
+                "-x509",
+                "-newkey",
+                "rsa:2048",
+                "-nodes",
+                "-days",
+                "3650",
+                "-subj",
+                f"/CN=Developer ID Certification Authority/OU={unit}/O=Apple Inc./C=US",
+                "-keyout",
+                f"{unit}.key",
+                "-out",
+                f"{unit}.pem",
                 cwd=cls.work,
             )
         cls.serial = 0
@@ -68,23 +79,57 @@ class DeveloperIDIdentityTests(unittest.TestCase):
         cls._tmp.cleanup()
 
     @classmethod
-    def issue(cls, authority, days, team=TEAM, kind="Developer ID Application", person="Ada Example"):
+    def issue(
+        cls,
+        authority,
+        days,
+        team=TEAM,
+        kind="Developer ID Application",
+        person="Ada Example",
+    ):
         cls.serial += 1
         stem = f"leaf-{cls.serial}"
         common_name = f"{kind}: {person} ({team})"
         openssl(
-            "req", "-new", "-newkey", "rsa:2048", "-nodes",
-            "-subj", f"/UID={team}/CN={common_name}/OU={team}/O={person}/C=US",
-            "-keyout", f"{stem}.key", "-out", f"{stem}.csr",
+            "req",
+            "-new",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-subj",
+            f"/UID={team}/CN={common_name}/OU={team}/O={person}/C=US",
+            "-keyout",
+            f"{stem}.key",
+            "-out",
+            f"{stem}.csr",
             cwd=cls.work,
         )
         openssl(
-            "x509", "-req", "-in", f"{stem}.csr", "-CA", f"{authority}.pem",
-            "-CAkey", f"{authority}.key", "-set_serial", str(cls.serial),
-            "-days", str(days), "-out", f"{stem}.pem",
+            "x509",
+            "-req",
+            "-in",
+            f"{stem}.csr",
+            "-CA",
+            f"{authority}.pem",
+            "-CAkey",
+            f"{authority}.key",
+            "-set_serial",
+            str(cls.serial),
+            "-days",
+            str(days),
+            "-out",
+            f"{stem}.pem",
             cwd=cls.work,
         )
-        fingerprint = openssl("x509", "-in", f"{stem}.pem", "-noout", "-fingerprint", "-sha1", cwd=cls.work)
+        fingerprint = openssl(
+            "x509",
+            "-in",
+            f"{stem}.pem",
+            "-noout",
+            "-fingerprint",
+            "-sha1",
+            cwd=cls.work,
+        )
         sha1 = fingerprint.strip().split("=", 1)[1].replace(":", "")
         return Certificate(common_name, sha1, (cls.work / f"{stem}.pem").read_text())
 
@@ -97,13 +142,18 @@ class DeveloperIDIdentityTests(unittest.TestCase):
         (keychain / "identities").write_text("\n".join(lines) + "\n")
         held = valid if in_keychain is None else in_keychain
         (keychain / "certificates").write_text(
-            "".join(f"SHA-256 hash: {'0' * 64}\nSHA-1 hash: {c.sha1}\n{c.pem}" for c in held)
+            "".join(
+                f"SHA-256 hash: {'0' * 64}\nSHA-1 hash: {c.sha1}\n{c.pem}" for c in held
+            )
         )
         environment = dict(os.environ, FAKE_KEYCHAIN=str(keychain))
         environment["PATH"] = f"{self.bin}:{environment['PATH']}"
         return subprocess.run(
             [str(SCRIPT)] + ([team] if team else []),
-            env=environment, capture_output=True, text=True,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
         )
 
     def chosen(self, valid, **options):
@@ -124,7 +174,12 @@ class DeveloperIDIdentityTests(unittest.TestCase):
         previous = self.issue(PREVIOUS, 120)
         self.assertEqual(
             self.chosen([previous]),
-            {"sha1": previous.sha1, "team": TEAM, "authority": PREVIOUS, "name": previous.name},
+            {
+                "sha1": previous.sha1,
+                "team": TEAM,
+                "authority": PREVIOUS,
+                "name": previous.name,
+            },
         )
 
     def test_g2_is_chosen_over_the_previous_authority_even_when_it_expires_first(self):
@@ -158,7 +213,8 @@ class DeveloperIDIdentityTests(unittest.TestCase):
         self.assertIn(OTHER_TEAM, result.stderr)
 
     def test_a_certificate_that_is_no_longer_valid_is_never_chosen(self):
-        # Still in the keychain, so find-certificate lists it; find-identity -v does not.
+        # Still in the keychain, so find-certificate lists it; find-identity -v
+        # does not.
         lapsed = self.issue(G2, 900)
         previous = self.issue(PREVIOUS, 120)
         choice = self.chosen([previous], in_keychain=[lapsed, previous])

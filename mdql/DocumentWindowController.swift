@@ -41,7 +41,8 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
             self?.synchronizeWindowTitleWithDocumentName()
         }
         controller.openURL = { url, completion in
-            completion(AccessPolicy.open(url, with: { NSWorkspace.shared.open($0) }) ? nil : PlainError("macOS couldn't open it"))
+            let opened = AccessPolicy.open(url, with: { NSWorkspace.shared.open($0) })
+            completion(opened ? nil : PlainError("macOS couldn't open it"))
         }
         controller.readFile = { url, completion in
             completion(MarkdownText.read(url))
@@ -121,7 +122,6 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
         toolbar.displayMode = .iconOnly
         toolbar.allowsUserCustomization = false
         toolbar.autosavesConfiguration = false
-        toolbar.showsBaselineSeparator = false
         window.toolbarStyle = .unifiedCompact
         window.toolbar = toolbar
     }
@@ -223,9 +223,9 @@ private final class PaddedPillButton: NSButton {
         didSet { invalidateIntrinsicContentSize() }
     }
     override var intrinsicContentSize: NSSize {
-        var s = super.intrinsicContentSize
-        s.width += horizontalPadding * 2
-        return s
+        var size = super.intrinsicContentSize
+        size.width += horizontalPadding * 2
+        return size
     }
 }
 

@@ -56,13 +56,13 @@ enum CheckboxToggle {
     /// unless that byte sits between `[` and `]` and holds the opposite of
     /// `checked`; anything else means the file is not what the page showed.
     static func toggle(fileAt url: URL, offset: Int, checked: Bool) -> CheckboxToggleResult {
-        let fd = open(url.path, O_RDWR | O_CLOEXEC)
-        guard fd >= 0 else { return .failed(PlainError(errno: errno, reading: false)) }
-        defer { close(fd) }
+        let descriptor = open(url.path, O_RDWR | O_CLOEXEC)
+        guard descriptor >= 0 else { return .failed(PlainError(errno: errno, reading: false)) }
+        defer { close(descriptor) }
 
         let bytes: [UInt8]
         do {
-            bytes = Array(try FileHandle(fileDescriptor: fd, closeOnDealloc: false).readToEnd() ?? Data())
+            bytes = Array(try FileHandle(fileDescriptor: descriptor, closeOnDealloc: false).readToEnd() ?? Data())
         } catch {
             return .failed(PlainError(describing: error))
         }
@@ -80,7 +80,7 @@ enum CheckboxToggle {
         guard shown != checked else { return .stale }
 
         var marker = checked ? UInt8(ascii: "x") : UInt8(ascii: " ")
-        switch pwrite(fd, &marker, 1, off_t(position)) {
+        switch pwrite(descriptor, &marker, 1, off_t(position)) {
         case 1: return .toggled
         case -1: return .failed(PlainError(errno: errno, reading: false))
         default: return .failed(PlainError("the write didn't complete"))

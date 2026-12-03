@@ -82,7 +82,7 @@ This is handled by `scripts/install.sh`, the single source of truth for installa
 
 ## Cross-target bundle resolution
 
-`MarkdownRenderer.swift` is compiled into multiple targets (mdqlPreview, mdqlTests). Using `Bundle(for: PreviewController.self)` to load `preview.css` fails in the test target because `PreviewController` resolves to the test bundle, which doesn't contain the CSS. The fix is a private `BundleAnchor` class in the same file:
+`MarkdownRenderer.swift` is compiled into multiple targets (mdqlPreview, mdqlTests). Using `Bundle(for: PreviewController.self)` to load `preview.css` fails in the test target because `PreviewController` resolves to the test bundle, which doesn't contain the CSS. The fix is a private `BundleAnchor` class in one of its files (`MarkdownRenderer+Page.swift`):
 
 ```swift
 private class BundleAnchor {}
@@ -90,4 +90,4 @@ private class BundleAnchor {}
 Bundle(for: BundleAnchor.self).url(forResource: "preview", withExtension: "css")
 ```
 
-`BundleAnchor` always resolves to the bundle that contains `MarkdownRenderer.swift`, regardless of which target is running.
+`BundleAnchor` always resolves to the bundle that contains MarkdownRenderer's sources, regardless of which target is running.

@@ -1,0 +1,6 @@
+{
+  "files": {
+    // mermaid.min.js is the vendored, minified Mermaid build (scripts/fetch-mermaid.sh): not ours to lint
+    "includes": ["**", "!mdqlPreview/Resources/mermaid.min.js"]
+  }
+}

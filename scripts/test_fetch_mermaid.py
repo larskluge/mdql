@@ -42,8 +42,12 @@ def sha256(path):
 class VendoredRuntimeTests(unittest.TestCase):
     def test_runtime_is_the_pinned_file(self):
         # A hand edit, a botched copy, or a new file without its pin all land here.
-        self.assertEqual(sha256(RUNTIME), read_pin(PIN)["MERMAID_SHA256"],
-                         "mermaid.min.js is not the file scripts/mermaid.pin pins: run scripts/fetch-mermaid.sh")
+        self.assertEqual(
+            sha256(RUNTIME),
+            read_pin(PIN)["MERMAID_SHA256"],
+            "mermaid.min.js is not the file scripts/mermaid.pin pins: "
+            "run scripts/fetch-mermaid.sh",
+        )
 
     def test_pin_names_a_release(self):
         version = read_pin(PIN)["MERMAID_VERSION"]
@@ -74,16 +78,39 @@ class FetchMermaidTests(unittest.TestCase):
             tar.addfile(info, io.BytesIO(runtime))
         tarball = self.registry / f"mermaid-{version}.tgz"
         tarball.write_bytes(buffer.getvalue())
-        real = "sha512-" + base64.b64encode(hashlib.sha512(tarball.read_bytes()).digest()).decode()
-        (self.registry / "mermaid" / version).write_text(json.dumps(
-            {"version": version, "dist": {"tarball": tarball.as_uri(), "integrity": integrity or real}}))
+        real = (
+            "sha512-"
+            + base64.b64encode(hashlib.sha512(tarball.read_bytes()).digest()).decode()
+        )
+        (self.registry / "mermaid" / version).write_text(
+            json.dumps(
+                {
+                    "version": version,
+                    "dist": {
+                        "tarball": tarball.as_uri(),
+                        "integrity": integrity or real,
+                    },
+                }
+            )
+        )
 
     def write_pin(self, version, sha):
         self.pin.write_text(f"# pin\nMERMAID_VERSION={version}\nMERMAID_SHA256={sha}\n")
 
     def run_script(self, *args):
-        env = dict(os.environ, MDQL_ROOT=str(self.root), MERMAID_REGISTRY=self.registry.as_uri())
-        return subprocess.run([str(SCRIPT), *args], cwd=self.elsewhere, env=env, capture_output=True, text=True)
+        env = dict(
+            os.environ,
+            MDQL_ROOT=str(self.root),
+            MERMAID_REGISTRY=self.registry.as_uri(),
+        )
+        return subprocess.run(
+            [str(SCRIPT), *args],
+            cwd=self.elsewhere,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
 
     def test_a_named_release_is_installed_and_pinned(self):
         self.write_pin("1.0.0", "0" * 64)
@@ -93,7 +120,9 @@ class FetchMermaidTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), b"runtime two")
         pin = read_pin(self.pin)
         self.assertEqual(pin["MERMAID_VERSION"], "2.0.0")
-        self.assertEqual(pin["MERMAID_SHA256"], hashlib.sha256(b"runtime two").hexdigest())
+        self.assertEqual(
+            pin["MERMAID_SHA256"], hashlib.sha256(b"runtime two").hexdigest()
+        )
 
     def test_the_pinned_release_is_installed_when_it_matches(self):
         self.write_pin("2.0.0", hashlib.sha256(b"runtime two").hexdigest())
@@ -105,12 +134,22 @@ class FetchMermaidTests(unittest.TestCase):
     def test_a_tarball_unlike_the_registrys_integrity_is_refused(self):
         self.write_pin("1.0.0", "0" * 64)
         before = self.pin.read_text()
-        self.publish("2.0.0", b"runtime two", integrity="sha512-" + base64.b64encode(b"x" * 64).decode())
+        self.publish(
+            "2.0.0",
+            b"runtime two",
+            integrity="sha512-" + base64.b64encode(b"x" * 64).decode(),
+        )
         result = self.run_script("2.0.0")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("the registry publishes", result.stderr)
-        self.assertEqual(self.target.read_bytes(), b"old runtime", "a refused release must not be installed")
-        self.assertEqual(self.pin.read_text(), before, "a refused release must not be pinned")
+        self.assertEqual(
+            self.target.read_bytes(),
+            b"old runtime",
+            "a refused release must not be installed",
+        )
+        self.assertEqual(
+            self.pin.read_text(), before, "a refused release must not be pinned"
+        )
 
     def test_the_pinned_release_is_refused_when_its_file_is_not_the_pinned_one(self):
         self.write_pin("2.0.0", "0" * 64)

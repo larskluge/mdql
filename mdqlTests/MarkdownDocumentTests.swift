@@ -47,8 +47,11 @@ final class MarkdownDocumentTests: XCTestCase {
         XCTAssertTrue(visible.contains("Café du Marché"), visible)
         XCTAssertTrue(visible.contains("The crème brûlée costs 5 € and the müesli is über good."), visible)
         try waitForNotice(.failed, "Not UTF-8 · shown as Windows Latin-1, some characters may be off", in: page)
-        XCTAssertEqual(try evaluate("document.querySelectorAll('input[type=checkbox][data-cb-offset]').length", in: page) as? Int, 0,
-                       "Its checkboxes aren't clickable")
+        XCTAssertEqual(
+            try evaluate("document.querySelectorAll('input[type=checkbox][data-cb-offset]').length", in: page) as? Int,
+            0,
+            "Its checkboxes aren't clickable"
+        )
     }
 
     // MARK: - How every reader in mdql decodes a file
@@ -59,7 +62,8 @@ final class MarkdownDocumentTests: XCTestCase {
 
         let windows = MarkdownText(data: try Data(contentsOf: fixtureURL("windows-1252")))
         XCTAssertEqual(windows.encoding, .windowsLatin1)
-        XCTAssertTrue(windows.string.contains("The crème brûlée costs 5 € and the müesli is über good."), windows.string)
+        XCTAssertTrue(windows.string.contains("The crème brûlée costs 5 € and the müesli is über good."),
+                      windows.string)
     }
 
     func testDecodingHonorsAByteOrderMark() throws {

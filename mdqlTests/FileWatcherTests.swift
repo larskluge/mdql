@@ -5,11 +5,11 @@ final class FileWatcherTests: XCTestCase {
 
     private var tempDir: URL!
 
-    override func setUp() {
-        super.setUp()
+    override func setUpWithError() throws {
+        try super.setUpWithError()
         tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("FileWatcherTests-\(UUID().uuidString)")
-        try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
     }
 
     override func tearDown() {
@@ -17,14 +17,26 @@ final class FileWatcherTests: XCTestCase {
         super.tearDown()
     }
 
-    private func tempFile(_ name: String = "test.md", content: String = "# Hello") -> URL {
+    private func tempFile(_ name: String = "test.md", content: String = "# Hello") throws -> URL {
         let url = tempDir.appendingPathComponent(name)
-        try! content.write(to: url, atomically: true, encoding: .utf8)
+        try content.write(to: url, atomically: true, encoding: .utf8)
         return url
     }
 
-    func testCallbackOnFileWrite() {
-        let url = tempFile()
+    /// Writes `contents` over `url` from another thread after `delay`, as an
+    /// editor saving the file would.
+    private func writeInBackground(_ contents: String, to url: URL, after delay: TimeInterval) {
+        DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
+            do {
+                try contents.write(to: url, atomically: false, encoding: .utf8)
+            } catch {
+                XCTFail("Couldn't write \(url.lastPathComponent): \(error)")
+            }
+        }
+    }
+
+    func testCallbackOnFileWrite() throws {
+        let url = try tempFile()
         let expectation = self.expectation(description: "callback fires")
 
         let watcher = FileWatcher(url: url) {
@@ -32,16 +44,14 @@ final class FileWatcherTests: XCTestCase {
         }
         watcher.start()
 
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) {
-            try! "# Updated".write(to: url, atomically: false, encoding: .utf8)
-        }
+        writeInBackground("# Updated", to: url, after: 0.2)
 
         waitForExpectations(timeout: 2)
         watcher.stop()
     }
 
-    func testCoalescing() {
-        let url = tempFile()
+    func testCoalescing() throws {
+        let url = try tempFile()
         var callCount = 0
         let expectation = self.expectation(description: "coalesced callback")
 
@@ -55,9 +65,13 @@ final class FileWatcherTests: XCTestCase {
 
         // Rapid-fire writes
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) {
-            for i in 0..<10 {
-                try! "# Write \(i)".write(to: url, atomically: false, encoding: .utf8)
-                usleep(5000) // 5ms between writes
+            do {
+                for index in 0..<10 {
+                    try "# Write \(index)".write(to: url, atomically: false, encoding: .utf8)
+                    usleep(5000) // 5ms between writes
+                }
+            } catch {
+                XCTFail("Couldn't write \(url.lastPathComponent): \(error)")
             }
         }
 
@@ -72,8 +86,8 @@ final class FileWatcherTests: XCTestCase {
         watcher.stop()
     }
 
-    func testAtomicSave() {
-        let url = tempFile()
+    func testAtomicSave() throws {
+        let url = try tempFile()
         let expectation = self.expectation(description: "atomic save detected")
 
         let watcher = FileWatcher(url: url) {
@@ -86,8 +100,12 @@ final class FileWatcherTests: XCTestCase {
         // Simulate atomic save: write to temp file, then rename over original
         DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) {
             let tmpURL = self.tempDir.appendingPathComponent("tmp-atomic")
-            try! "# Atomic".write(to: tmpURL, atomically: false, encoding: .utf8)
-            try! FileManager.default.replaceItemAt(url, withItemAt: tmpURL)
+            do {
+                try "# Atomic".write(to: tmpURL, atomically: false, encoding: .utf8)
+                _ = try FileManager.default.replaceItemAt(url, withItemAt: tmpURL)
+            } catch {
+                XCTFail("Couldn't replace \(url.lastPathComponent): \(error)")
+            }
         }
 
         waitForExpectations(timeout: 2)
@@ -95,8 +113,8 @@ final class FileWatcherTests: XCTestCase {
         watcher.stop()
     }
 
-    func testStop() {
-        let url = tempFile()
+    func testStop() throws {
+        let url = try tempFile()
         var callbackFired = false
 
         let watcher = FileWatcher(url: url) {
@@ -108,7 +126,7 @@ final class FileWatcherTests: XCTestCase {
         XCTAssertFalse(watcher.isWatching)
 
         // Write after stop
-        try! "# After stop".write(to: url, atomically: false, encoding: .utf8)
+        try "# After stop".write(to: url, atomically: false, encoding: .utf8)
 
         let settle = self.expectation(description: "settle")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { settle.fulfill() }
@@ -117,8 +135,8 @@ final class FileWatcherTests: XCTestCase {
         XCTAssertFalse(callbackFired, "Callback should not fire after stop")
     }
 
-    func testDeinit() {
-        let url = tempFile()
+    func testDeinit() throws {
+        let url = try tempFile()
         var watcher: FileWatcher? = FileWatcher(url: url) {}
         watcher?.start()
         XCTAssertTrue(watcher!.isWatching)
@@ -126,8 +144,8 @@ final class FileWatcherTests: XCTestCase {
         // No crash = pass
     }
 
-    func testDoubleStart() {
-        let url = tempFile()
+    func testDoubleStart() throws {
+        let url = try tempFile()
         var callCount = 0
         let expectation = self.expectation(description: "callback fires")
 
@@ -138,9 +156,7 @@ final class FileWatcherTests: XCTestCase {
         watcher.start()
         watcher.start() // Should be no-op
 
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) {
-            try! "# Updated".write(to: url, atomically: false, encoding: .utf8)
-        }
+        writeInBackground("# Updated", to: url, after: 0.2)
 
         waitForExpectations(timeout: 2)
         let settle = self.expectation(description: "settle")
@@ -152,8 +168,8 @@ final class FileWatcherTests: XCTestCase {
         watcher.stop()
     }
 
-    func testStopThenRestart() {
-        let url = tempFile()
+    func testStopThenRestart() throws {
+        let url = try tempFile()
         let expectation = self.expectation(description: "callback after restart")
 
         let watcher = FileWatcher(url: url) {
@@ -166,16 +182,14 @@ final class FileWatcherTests: XCTestCase {
         watcher.start()
         XCTAssertTrue(watcher.isWatching)
 
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) {
-            try! "# Restarted".write(to: url, atomically: false, encoding: .utf8)
-        }
+        writeInBackground("# Restarted", to: url, after: 0.2)
 
         waitForExpectations(timeout: 2)
         watcher.stop()
     }
 
-    func testRapidStopStartDoesNotLoseEvents() {
-        let url = tempFile()
+    func testRapidStopStartDoesNotLoseEvents() throws {
+        let url = try tempFile()
         let expectation = self.expectation(description: "callback after rapid stop/start")
 
         let watcher = FileWatcher(url: url) {
@@ -192,24 +206,22 @@ final class FileWatcherTests: XCTestCase {
         XCTAssertTrue(watcher.isWatching)
 
         // Give the async cancel handlers from previous cycles time to fire
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) {
-            try! "# After rapid cycles".write(to: url, atomically: false, encoding: .utf8)
-        }
+        writeInBackground("# After rapid cycles", to: url, after: 0.3)
 
         waitForExpectations(timeout: 2)
         watcher.stop()
     }
 
-    func testStoppingAndStartingWhileTheFileChanges() {
+    func testStoppingAndStartingWhileTheFileChanges() throws {
         // Events arrive while the owner stops and restarts the watcher, as
         // following links does. Run under Thread Sanitizer, this is the check that
         // the watcher's state is only touched from one thread.
-        let url = tempFile()
+        let url = try tempFile()
         let watcher = FileWatcher(url: url) {}
         let written = expectation(description: "writes finished")
         DispatchQueue.global().async {
-            for i in 0..<200 {
-                try? "# Write \(i)".write(to: url, atomically: i % 2 == 0, encoding: .utf8)
+            for index in 0..<200 {
+                try? "# Write \(index)".write(to: url, atomically: index % 2 == 0, encoding: .utf8)
                 usleep(1000)
             }
             written.fulfill()
@@ -224,8 +236,8 @@ final class FileWatcherTests: XCTestCase {
         XCTAssertFalse(watcher.isWatching)
     }
 
-    func testCallbackOnMainThread() {
-        let url = tempFile()
+    func testCallbackOnMainThread() throws {
+        let url = try tempFile()
         let expectation = self.expectation(description: "callback on main")
         var wasMainThread = false
 
@@ -235,9 +247,7 @@ final class FileWatcherTests: XCTestCase {
         }
         watcher.start()
 
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) {
-            try! "# Thread test".write(to: url, atomically: false, encoding: .utf8)
-        }
+        writeInBackground("# Thread test", to: url, after: 0.2)
 
         waitForExpectations(timeout: 2)
         XCTAssertTrue(wasMainThread, "Callback should fire on main thread")
@@ -252,8 +262,11 @@ final class FileWatcherTests: XCTestCase {
         XCTAssertTrue(watcher.isWatching, "isWatching should be true even if file doesn't exist")
         watcher.stop()
     }
+}
 
-    // MARK: - A file moved or deleted is not given up on
+// MARK: - A file moved or deleted is not given up on
+
+extension FileWatcherTests {
 
     func testADeletedFileRecreated300msLaterIsWatchedAgain() throws {
         try assertWatchedAgain(afterRecreatingIn: 0.3)
@@ -264,7 +277,7 @@ final class FileWatcherTests: XCTestCase {
     }
 
     func testAMovedFileIsMissingUntilOneIsBackAtItsPath() throws {
-        let url = tempFile()
+        let url = try tempFile()
         var availability: [Bool] = []
         let watcher = FileWatcher(url: url) {}
         watcher.availabilityChanged = { availability.append($0) }
@@ -278,7 +291,7 @@ final class FileWatcherTests: XCTestCase {
     }
 
     func testTheControllerSaysTheFileIsMissingThenBackAndShowsTheLatest() throws {
-        let url = tempFile("notes.md", content: "First version.")
+        let url = try tempFile("notes.md", content: "First version.")
         let controller = MarkdownWebController()
         addTeardownBlock { controller.teardown() }
         controller.readFile = { url, completion in completion(MarkdownText.read(url)) }
@@ -286,7 +299,8 @@ final class FileWatcherTests: XCTestCase {
         try waitUntilLoaded(controller.webView)
 
         try FileManager.default.removeItem(at: url)
-        try waitForNotice(.waiting, "notes.md was moved or deleted · updates resume when it's back", in: controller.webView)
+        try waitForNotice(.waiting, "notes.md was moved or deleted · updates resume when it's back",
+                          in: controller.webView)
         settle(0.3)
         try "Second version.".write(to: url, atomically: false, encoding: .utf8)
         try waitForNotice(.cleared, "notes.md is back · showing the latest", in: controller.webView)
@@ -297,8 +311,9 @@ final class FileWatcherTests: XCTestCase {
 
     /// Deletes the watched file, recreates it `delay` later, and checks the
     /// watcher says it went and came back, calls back, and keeps watching it.
-    private func assertWatchedAgain(afterRecreatingIn delay: TimeInterval, file: StaticString = #filePath, line: UInt = #line) throws {
-        let url = tempFile()
+    private func assertWatchedAgain(afterRecreatingIn delay: TimeInterval,
+                                    file: StaticString = #filePath, line: UInt = #line) throws {
+        let url = try tempFile()
         var availability: [Bool] = []
         var callbacks = 0
         let watcher = FileWatcher(url: url) { callbacks += 1 }
@@ -318,7 +333,8 @@ final class FileWatcherTests: XCTestCase {
         waitUntil(timeout: 2, file: file, line: line) { callbacks > afterReturn }
     }
 
-    private func waitUntil(timeout: TimeInterval = 2, file: StaticString = #filePath, line: UInt = #line, _ condition: () -> Bool) {
+    private func waitUntil(timeout: TimeInterval = 2, file: StaticString = #filePath, line: UInt = #line,
+                           _ condition: () -> Bool) {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() && Date() < deadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.02))

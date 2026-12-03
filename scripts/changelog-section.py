@@ -24,7 +24,6 @@ import re
 import sys
 from pathlib import Path
 
-
 # CommonMark's two fence characters, three or more of one of them. The run is
 # captured whole because its length is half of what decides a close.
 _FENCE = re.compile(r"^(?P<run>`{3,}|~{3,})")
@@ -111,7 +110,9 @@ def section(changelog: str, version: str, source: str = "CHANGELOG.md") -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True, help="e.g. 0.2.0")
-    parser.add_argument("--changelog", default=None, help="defaults to the repo's CHANGELOG.md")
+    parser.add_argument(
+        "--changelog", default=None, help="defaults to the repo's CHANGELOG.md"
+    )
     parser.add_argument("--output", default=None, help="defaults to stdout")
     args = parser.parse_args(argv)
 

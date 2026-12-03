@@ -20,17 +20,6 @@ enum AccessPolicy {
     static let allowedSchemes: Set<String> = ["http", "https", "mailto"]
 
     struct Refusal: Error, CustomStringConvertible {
-        enum Kind: Equatable {
-            case noScheme
-            case scheme(String)
-            case outsideFolder
-            case notMarkdown
-            case notRegularFile
-            /// The path does not resolve: the file is missing, or mdql may not
-            /// look at it. Not a refusal on purpose, but a file it cannot read.
-            case unresolvable(errno: Int32)
-        }
-
         let kind: Kind
         /// Why, for the log: the real paths involved.
         let description: String
@@ -65,7 +54,10 @@ enum AccessPolicy {
         do {
             try checkOpening(url)
         } catch {
-            log.error("Refused to open \(url.absoluteString, privacy: .public): \(String(describing: error), privacy: .public)")
+            log.error("""
+                Refused to open \(url.absoluteString, privacy: .public): \
+                \(String(describing: error), privacy: .public)
+                """)
             return false
         }
         return opener(url)
@@ -82,7 +74,8 @@ enum AccessPolicy {
 
         let folder = try realPath(document.deletingLastPathComponent().path)
         guard path.hasPrefix(folder.hasSuffix("/") ? folder : folder + "/") else {
-            throw Refusal(kind: .outsideFolder, description: "\(path) is outside \(folder), the previewed document's folder")
+            throw Refusal(kind: .outsideFolder,
+                          description: "\(path) is outside \(folder), the previewed document's folder")
         }
         guard ["md", "markdown"].contains((path as NSString).pathExtension.lowercased()) else {
             throw Refusal(kind: .notMarkdown, description: "\(path) is not a .md or .markdown file")
@@ -101,5 +94,18 @@ enum AccessPolicy {
         }
         defer { free(resolved) }
         return String(cString: resolved)
+    }
+}
+
+extension AccessPolicy.Refusal {
+    enum Kind: Equatable {
+        case noScheme
+        case scheme(String)
+        case outsideFolder
+        case notMarkdown
+        case notRegularFile
+        /// The path does not resolve: the file is missing, or mdql may not
+        /// look at it. Not a refusal on purpose, but a file it cannot read.
+        case unresolvable(errno: Int32)
     }
 }

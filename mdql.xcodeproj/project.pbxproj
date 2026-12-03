@@ -24,9 +24,16 @@
 		A10000010000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* AppDelegate.swift */; };
 		A10000020000000000000002 /* PreviewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000002 /* PreviewController.swift */; };
 		A10000030000000000000003 /* MarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000003 /* MarkdownRenderer.swift */; };
+		R10200000000000000000001 /* MarkdownRenderer+Page.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000002 /* MarkdownRenderer+Page.swift */; };
+		R10100000000000000000001 /* MarkdownRenderer+Markup.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000001 /* MarkdownRenderer+Markup.swift */; };
 		Q10000000000000000000001 /* MermaidRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = Q20000010000000000000001 /* MermaidRuntime.swift */; };
 		A10000040000000000000004 /* preview.css in Resources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000004 /* preview.css */; };
 		A10000050000000000000005 /* MarkdownRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000005 /* MarkdownRendererTests.swift */; };
+		R11000000000000000000001 /* MarkdownRendererTests+Mermaid.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000010 /* MarkdownRendererTests+Mermaid.swift */; };
+		R10900000000000000000001 /* MarkdownRendererTests+Headings.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000009 /* MarkdownRendererTests+Headings.swift */; };
+		R10800000000000000000001 /* MarkdownRendererTests+FrontMatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000008 /* MarkdownRendererTests+FrontMatter.swift */; };
+		R10700000000000000000001 /* MarkdownRendererTests+Escaping.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000007 /* MarkdownRendererTests+Escaping.swift */; };
+		R10600000000000000000001 /* MarkdownRendererTests+Checkboxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000006 /* MarkdownRendererTests+Checkboxes.swift */; };
 		A10000060000000000000006 /* mdqlPreview.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A30000020000000000000002 /* mdqlPreview.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A10000100000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000100000000000000010 /* Assets.xcassets */; };
 		A10000070000000000000007 /* basic.md in Resources */ = {isa = PBXBuildFile; fileRef = A20000070000000000000007 /* basic.md */; };
@@ -37,6 +44,8 @@
 		B10000110000000000000011 /* code-with-html.md in Resources */ = {isa = PBXBuildFile; fileRef = B20000110000000000000011 /* code-with-html.md */; };
 		A1000000000000000000000B /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = A5000001000000000000000B /* Markdown */; };
 		A1000000000000000000000C /* MarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000003 /* MarkdownRenderer.swift */; };
+		R10200000000000000000002 /* MarkdownRenderer+Page.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000002 /* MarkdownRenderer+Page.swift */; };
+		R10100000000000000000002 /* MarkdownRenderer+Markup.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000001 /* MarkdownRenderer+Markup.swift */; };
 		Q10000000000000000000002 /* MermaidRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = Q20000010000000000000001 /* MermaidRuntime.swift */; };
 		A1000000000000000000000D /* preview.css in Resources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000004 /* preview.css */; };
 		A1000000000000000000000E /* PreviewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000002 /* PreviewController.swift */; };
@@ -47,8 +56,15 @@
 		D1000000000000000000000C /* FileWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000001 /* FileWatcher.swift */; };
 		D1000000000000000000000D /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D20000050000000000000005 /* WebKit.framework */; };
 		E10000020000000000000002 /* PreviewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000020000000000000002 /* PreviewControllerTests.swift */; };
+		R11500000000000000000001 /* PreviewControllerTests+XPC.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000015 /* PreviewControllerTests+XPC.swift */; };
+		R11400000000000000000001 /* PreviewControllerTests+OpenURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000014 /* PreviewControllerTests+OpenURL.swift */; };
+		R11300000000000000000001 /* PreviewControllerTests+OpenMarkdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000013 /* PreviewControllerTests+OpenMarkdown.swift */; };
+		R11200000000000000000001 /* PreviewControllerTests+MermaidReuse.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000012 /* PreviewControllerTests+MermaidReuse.swift */; };
+		R11100000000000000000001 /* PreviewControllerTests+MermaidLoading.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000011 /* PreviewControllerTests+MermaidLoading.swift */; };
 		G10000010000000000000001 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = G20000010000000000000001 /* main.swift */; };
 		G10000020000000000000002 /* MarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000003 /* MarkdownRenderer.swift */; };
+		R10200000000000000000003 /* MarkdownRenderer+Page.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000002 /* MarkdownRenderer+Page.swift */; };
+		R10100000000000000000003 /* MarkdownRenderer+Markup.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000001 /* MarkdownRenderer+Markup.swift */; };
 		Q10000000000000000000003 /* MermaidRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = Q20000010000000000000001 /* MermaidRuntime.swift */; };
 		G10000030000000000000003 /* preview.css in CopyFiles */ = {isa = PBXBuildFile; fileRef = A20000040000000000000004 /* preview.css */; };
 		G10000060000000000000006 /* mermaid.min.js in CopyFiles */ = {isa = PBXBuildFile; fileRef = J20000040000000000000004 /* mermaid.min.js */; };
@@ -62,13 +78,24 @@
 		H10000060000000000000006 /* OpenURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = H20000010000000000000001 /* OpenURLProtocol.swift */; };
 		H10000070000000000000007 /* com.mdql.app.open-url.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = H30000010000000000000001 /* com.mdql.app.open-url.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		I10000010000000000000001 /* MarkdownWebController.swift in Sources */ = {isa = PBXBuildFile; fileRef = I20000010000000000000001 /* MarkdownWebController.swift */; };
+		R10500000000000000000001 /* PageNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000005 /* PageNotice.swift */; };
+		R10400000000000000000001 /* MarkdownWebController+Navigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000004 /* MarkdownWebController+Navigation.swift */; };
+		R10300000000000000000001 /* MarkdownWebController+Checkboxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000003 /* MarkdownWebController+Checkboxes.swift */; };
 		I10000020000000000000002 /* MarkdownWebController.swift in Sources */ = {isa = PBXBuildFile; fileRef = I20000010000000000000001 /* MarkdownWebController.swift */; };
+		R10500000000000000000002 /* PageNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000005 /* PageNotice.swift */; };
+		R10400000000000000000002 /* MarkdownWebController+Navigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000004 /* MarkdownWebController+Navigation.swift */; };
+		R10300000000000000000002 /* MarkdownWebController+Checkboxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000003 /* MarkdownWebController+Checkboxes.swift */; };
 		I10000030000000000000003 /* MarkdownWebController.swift in Sources */ = {isa = PBXBuildFile; fileRef = I20000010000000000000001 /* MarkdownWebController.swift */; };
+		R10500000000000000000003 /* PageNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000005 /* PageNotice.swift */; };
+		R10400000000000000000003 /* MarkdownWebController+Navigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000004 /* MarkdownWebController+Navigation.swift */; };
+		R10300000000000000000003 /* MarkdownWebController+Checkboxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000003 /* MarkdownWebController+Checkboxes.swift */; };
 		I10000040000000000000004 /* MarkdownDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = I20000020000000000000002 /* MarkdownDocument.swift */; };
 		I10000050000000000000005 /* DocumentWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = I20000030000000000000003 /* DocumentWindowController.swift */; };
 		I1000000A000000000000000A /* DocumentWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = I20000030000000000000003 /* DocumentWindowController.swift */; };
 		I1000000B000000000000000B /* DocumentWindowControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = I20000040000000000000004 /* DocumentWindowControllerTests.swift */; };
 		I10000060000000000000006 /* MarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000003 /* MarkdownRenderer.swift */; };
+		R10200000000000000000004 /* MarkdownRenderer+Page.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000002 /* MarkdownRenderer+Page.swift */; };
+		R10100000000000000000004 /* MarkdownRenderer+Markup.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000001 /* MarkdownRenderer+Markup.swift */; };
 		Q10000000000000000000004 /* MermaidRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = Q20000010000000000000001 /* MermaidRuntime.swift */; };
 		I10000070000000000000007 /* FileWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000010000000000000001 /* FileWatcher.swift */; };
 		I10000080000000000000008 /* preview.css in Resources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000004 /* preview.css */; };
@@ -84,6 +111,10 @@
 		K10000040000000000000004 /* CheckboxToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = K20000020000000000000002 /* CheckboxToggle.swift */; };
 		K10000060000000000000006 /* CheckboxToggleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = K20000040000000000000004 /* CheckboxToggleTests.swift */; };
 		L10000010000000000000001 /* RenderedPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = L20000010000000000000001 /* RenderedPageTests.swift */; };
+		R11900000000000000000001 /* RenderedPageTests+Notices.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000019 /* RenderedPageTests+Notices.swift */; };
+		R11800000000000000000001 /* RenderedPageTests+Links.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000018 /* RenderedPageTests+Links.swift */; };
+		R11700000000000000000001 /* RenderedPageTests+Failures.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000017 /* RenderedPageTests+Failures.swift */; };
+		R11600000000000000000001 /* RenderedPageTests+Checkboxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000016 /* RenderedPageTests+Checkboxes.swift */; };
 		L10000020000000000000002 /* MarkdownDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = L20000020000000000000002 /* MarkdownDocumentTests.swift */; };
 		L10000030000000000000003 /* MarkdownDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = I20000020000000000000002 /* MarkdownDocument.swift */; };
 		K10000080000000000000008 /* CheckboxToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = K20000020000000000000002 /* CheckboxToggle.swift */; };
@@ -273,11 +304,18 @@
 		A20000010000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A20000020000000000000002 /* PreviewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewController.swift; sourceTree = "<group>"; };
 		A20000030000000000000003 /* MarkdownRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownRenderer.swift; sourceTree = "<group>"; };
+		R20000000000000000000002 /* MarkdownRenderer+Page.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownRenderer+Page.swift"; sourceTree = "<group>"; };
+		R20000000000000000000001 /* MarkdownRenderer+Markup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownRenderer+Markup.swift"; sourceTree = "<group>"; };
 		Q20000010000000000000001 /* MermaidRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MermaidRuntime.swift; sourceTree = "<group>"; };
 		A20000040000000000000004 /* preview.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = preview.css; sourceTree = "<group>"; };
 		J20000040000000000000004 /* mermaid.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mermaid.min.js; sourceTree = "<group>"; };
 		J20000070000000000000007 /* mermaid.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = mermaid.md; sourceTree = "<group>"; };
 		A20000050000000000000005 /* MarkdownRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownRendererTests.swift; sourceTree = "<group>"; };
+		R20000000000000000000010 /* MarkdownRendererTests+Mermaid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownRendererTests+Mermaid.swift"; sourceTree = "<group>"; };
+		R20000000000000000000009 /* MarkdownRendererTests+Headings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownRendererTests+Headings.swift"; sourceTree = "<group>"; };
+		R20000000000000000000008 /* MarkdownRendererTests+FrontMatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownRendererTests+FrontMatter.swift"; sourceTree = "<group>"; };
+		R20000000000000000000007 /* MarkdownRendererTests+Escaping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownRendererTests+Escaping.swift"; sourceTree = "<group>"; };
+		R20000000000000000000006 /* MarkdownRendererTests+Checkboxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownRendererTests+Checkboxes.swift"; sourceTree = "<group>"; };
 		A20000060000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000070000000000000007 /* basic.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = basic.md; sourceTree = "<group>"; };
 		A20000080000000000000008 /* gfm.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = gfm.md; sourceTree = "<group>"; };
@@ -296,6 +334,11 @@
 		D20000030000000000000003 /* FileWatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcherTests.swift; sourceTree = "<group>"; };
 		D20000050000000000000005 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		E20000020000000000000002 /* PreviewControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewControllerTests.swift; sourceTree = "<group>"; };
+		R20000000000000000000015 /* PreviewControllerTests+XPC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PreviewControllerTests+XPC.swift"; sourceTree = "<group>"; };
+		R20000000000000000000014 /* PreviewControllerTests+OpenURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PreviewControllerTests+OpenURL.swift"; sourceTree = "<group>"; };
+		R20000000000000000000013 /* PreviewControllerTests+OpenMarkdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PreviewControllerTests+OpenMarkdown.swift"; sourceTree = "<group>"; };
+		R20000000000000000000012 /* PreviewControllerTests+MermaidReuse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PreviewControllerTests+MermaidReuse.swift"; sourceTree = "<group>"; };
+		R20000000000000000000011 /* PreviewControllerTests+MermaidLoading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PreviewControllerTests+MermaidLoading.swift"; sourceTree = "<group>"; };
 		G20000010000000000000001 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		G30000010000000000000001 /* mdql-screenshot */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "mdql-screenshot"; sourceTree = BUILT_PRODUCTS_DIR; };
 		H20000010000000000000001 /* OpenURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenURLProtocol.swift; sourceTree = "<group>"; };
@@ -305,6 +348,9 @@
 		H20000050000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		H30000010000000000000001 /* com.mdql.app.open-url.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = "com.mdql.app.open-url.xpc"; sourceTree = BUILT_PRODUCTS_DIR; };
 		I20000010000000000000001 /* MarkdownWebController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownWebController.swift; sourceTree = "<group>"; };
+		R20000000000000000000005 /* PageNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageNotice.swift; sourceTree = "<group>"; };
+		R20000000000000000000004 /* MarkdownWebController+Navigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownWebController+Navigation.swift"; sourceTree = "<group>"; };
+		R20000000000000000000003 /* MarkdownWebController+Checkboxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MarkdownWebController+Checkboxes.swift"; sourceTree = "<group>"; };
 		I20000020000000000000002 /* MarkdownDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownDocument.swift; sourceTree = "<group>"; };
 		I20000030000000000000003 /* DocumentWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentWindowController.swift; sourceTree = "<group>"; };
 		I20000040000000000000004 /* DocumentWindowControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentWindowControllerTests.swift; sourceTree = "<group>"; };
@@ -314,6 +360,10 @@
 		N20000010000000000000001 /* MarkdownText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownText.swift; sourceTree = "<group>"; };
 		K20000040000000000000004 /* CheckboxToggleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckboxToggleTests.swift; sourceTree = "<group>"; };
 		L20000010000000000000001 /* RenderedPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderedPageTests.swift; sourceTree = "<group>"; };
+		R20000000000000000000019 /* RenderedPageTests+Notices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RenderedPageTests+Notices.swift"; sourceTree = "<group>"; };
+		R20000000000000000000018 /* RenderedPageTests+Links.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RenderedPageTests+Links.swift"; sourceTree = "<group>"; };
+		R20000000000000000000017 /* RenderedPageTests+Failures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RenderedPageTests+Failures.swift"; sourceTree = "<group>"; };
+		R20000000000000000000016 /* RenderedPageTests+Checkboxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RenderedPageTests+Checkboxes.swift"; sourceTree = "<group>"; };
 		L20000020000000000000002 /* MarkdownDocumentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownDocumentTests.swift; sourceTree = "<group>"; };
 		M20000010000000000000001 /* AccessPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessPolicy.swift; sourceTree = "<group>"; };
 		M20000020000000000000002 /* AccessPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessPolicyTests.swift; sourceTree = "<group>"; };
@@ -389,7 +439,12 @@
 			children = (
 				A20000020000000000000002 /* PreviewController.swift */,
 				I20000010000000000000001 /* MarkdownWebController.swift */,
+				R20000000000000000000005 /* PageNotice.swift */,
+				R20000000000000000000004 /* MarkdownWebController+Navigation.swift */,
+				R20000000000000000000003 /* MarkdownWebController+Checkboxes.swift */,
 				A20000030000000000000003 /* MarkdownRenderer.swift */,
+				R20000000000000000000002 /* MarkdownRenderer+Page.swift */,
+				R20000000000000000000001 /* MarkdownRenderer+Markup.swift */,
 				Q20000010000000000000001 /* MermaidRuntime.swift */,
 				A90000050000000000000005 /* Resources */,
 				A20000060000000000000006 /* Info.plist */,
@@ -402,12 +457,26 @@
 			isa = PBXGroup;
 			children = (
 				A20000050000000000000005 /* MarkdownRendererTests.swift */,
+				R20000000000000000000010 /* MarkdownRendererTests+Mermaid.swift */,
+				R20000000000000000000009 /* MarkdownRendererTests+Headings.swift */,
+				R20000000000000000000008 /* MarkdownRendererTests+FrontMatter.swift */,
+				R20000000000000000000007 /* MarkdownRendererTests+Escaping.swift */,
+				R20000000000000000000006 /* MarkdownRendererTests+Checkboxes.swift */,
 				D20000030000000000000003 /* FileWatcherTests.swift */,
 				E20000020000000000000002 /* PreviewControllerTests.swift */,
+				R20000000000000000000015 /* PreviewControllerTests+XPC.swift */,
+				R20000000000000000000014 /* PreviewControllerTests+OpenURL.swift */,
+				R20000000000000000000013 /* PreviewControllerTests+OpenMarkdown.swift */,
+				R20000000000000000000012 /* PreviewControllerTests+MermaidReuse.swift */,
+				R20000000000000000000011 /* PreviewControllerTests+MermaidLoading.swift */,
 				I20000040000000000000004 /* DocumentWindowControllerTests.swift */,
 				J20000020000000000000002 /* MainMenuTests.swift */,
 				K20000040000000000000004 /* CheckboxToggleTests.swift */,
 				L20000010000000000000001 /* RenderedPageTests.swift */,
+				R20000000000000000000019 /* RenderedPageTests+Notices.swift */,
+				R20000000000000000000018 /* RenderedPageTests+Links.swift */,
+				R20000000000000000000017 /* RenderedPageTests+Failures.swift */,
+				R20000000000000000000016 /* RenderedPageTests+Checkboxes.swift */,
 				L20000020000000000000002 /* MarkdownDocumentTests.swift */,
 				M20000020000000000000002 /* AccessPolicyTests.swift */,
 				M20000030000000000000003 /* OpenURLServiceTests.swift */,
@@ -710,7 +779,12 @@
 				I10000040000000000000004 /* MarkdownDocument.swift in Sources */,
 				I10000050000000000000005 /* DocumentWindowController.swift in Sources */,
 				I10000020000000000000002 /* MarkdownWebController.swift in Sources */,
+				R10500000000000000000002 /* PageNotice.swift in Sources */,
+				R10400000000000000000002 /* MarkdownWebController+Navigation.swift in Sources */,
+				R10300000000000000000002 /* MarkdownWebController+Checkboxes.swift in Sources */,
 				I10000060000000000000006 /* MarkdownRenderer.swift in Sources */,
+				R10200000000000000000004 /* MarkdownRenderer+Page.swift in Sources */,
+				R10100000000000000000004 /* MarkdownRenderer+Markup.swift in Sources */,
 				Q10000000000000000000004 /* MermaidRuntime.swift in Sources */,
 				I10000070000000000000007 /* FileWatcher.swift in Sources */,
 				K10000030000000000000003 /* CheckboxToggle.swift in Sources */,
@@ -725,7 +799,12 @@
 				M10000020000000000000002 /* AccessPolicy.swift in Sources */,
 				A10000020000000000000002 /* PreviewController.swift in Sources */,
 				I10000010000000000000001 /* MarkdownWebController.swift in Sources */,
+				R10500000000000000000001 /* PageNotice.swift in Sources */,
+				R10400000000000000000001 /* MarkdownWebController+Navigation.swift in Sources */,
+				R10300000000000000000001 /* MarkdownWebController+Checkboxes.swift in Sources */,
 				A10000030000000000000003 /* MarkdownRenderer.swift in Sources */,
+				R10200000000000000000001 /* MarkdownRenderer+Page.swift in Sources */,
+				R10100000000000000000001 /* MarkdownRenderer+Markup.swift in Sources */,
 				Q10000000000000000000001 /* MermaidRuntime.swift in Sources */,
 				D1000000000000000000000C /* FileWatcher.swift in Sources */,
 				H10000050000000000000005 /* OpenURLProtocol.swift in Sources */,
@@ -743,21 +822,40 @@
 				M10000060000000000000006 /* AccessPolicyTests.swift in Sources */,
 				M10000030000000000000003 /* AccessPolicy.swift in Sources */,
 				A10000050000000000000005 /* MarkdownRendererTests.swift in Sources */,
+				R11000000000000000000001 /* MarkdownRendererTests+Mermaid.swift in Sources */,
+				R10900000000000000000001 /* MarkdownRendererTests+Headings.swift in Sources */,
+				R10800000000000000000001 /* MarkdownRendererTests+FrontMatter.swift in Sources */,
+				R10700000000000000000001 /* MarkdownRendererTests+Escaping.swift in Sources */,
+				R10600000000000000000001 /* MarkdownRendererTests+Checkboxes.swift in Sources */,
 				A1000000000000000000000C /* MarkdownRenderer.swift in Sources */,
+				R10200000000000000000002 /* MarkdownRenderer+Page.swift in Sources */,
+				R10100000000000000000002 /* MarkdownRenderer+Markup.swift in Sources */,
 				Q10000000000000000000002 /* MermaidRuntime.swift in Sources */,
 				A1000000000000000000000E /* PreviewController.swift in Sources */,
 				I10000030000000000000003 /* MarkdownWebController.swift in Sources */,
+				R10500000000000000000003 /* PageNotice.swift in Sources */,
+				R10400000000000000000003 /* MarkdownWebController+Navigation.swift in Sources */,
+				R10300000000000000000003 /* MarkdownWebController+Checkboxes.swift in Sources */,
 				I1000000A000000000000000A /* DocumentWindowController.swift in Sources */,
 				I1000000B000000000000000B /* DocumentWindowControllerTests.swift in Sources */,
 				D10000070000000000000007 /* FileWatcherTests.swift in Sources */,
 				D10000090000000000000009 /* FileWatcher.swift in Sources */,
 				E10000020000000000000002 /* PreviewControllerTests.swift in Sources */,
+				R11500000000000000000001 /* PreviewControllerTests+XPC.swift in Sources */,
+				R11400000000000000000001 /* PreviewControllerTests+OpenURL.swift in Sources */,
+				R11300000000000000000001 /* PreviewControllerTests+OpenMarkdown.swift in Sources */,
+				R11200000000000000000001 /* PreviewControllerTests+MermaidReuse.swift in Sources */,
+				R11100000000000000000001 /* PreviewControllerTests+MermaidLoading.swift in Sources */,
 				H10000060000000000000006 /* OpenURLProtocol.swift in Sources */,
 				J10000020000000000000002 /* MainMenu.swift in Sources */,
 				J10000030000000000000003 /* MainMenuTests.swift in Sources */,
 				K10000040000000000000004 /* CheckboxToggle.swift in Sources */,
 				K10000060000000000000006 /* CheckboxToggleTests.swift in Sources */,
 				L10000010000000000000001 /* RenderedPageTests.swift in Sources */,
+				R11900000000000000000001 /* RenderedPageTests+Notices.swift in Sources */,
+				R11800000000000000000001 /* RenderedPageTests+Links.swift in Sources */,
+				R11700000000000000000001 /* RenderedPageTests+Failures.swift in Sources */,
+				R11600000000000000000001 /* RenderedPageTests+Checkboxes.swift in Sources */,
 				L10000020000000000000002 /* MarkdownDocumentTests.swift in Sources */,
 				L10000030000000000000003 /* MarkdownDocument.swift in Sources */,
 			);
@@ -771,6 +869,8 @@
 				M10000040000000000000004 /* AccessPolicy.swift in Sources */,
 				G10000010000000000000001 /* main.swift in Sources */,
 				G10000020000000000000002 /* MarkdownRenderer.swift in Sources */,
+				R10200000000000000000003 /* MarkdownRenderer+Page.swift in Sources */,
+				R10100000000000000000003 /* MarkdownRenderer+Markup.swift in Sources */,
 				Q10000000000000000000003 /* MermaidRuntime.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

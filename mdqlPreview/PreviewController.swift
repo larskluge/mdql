@@ -49,7 +49,8 @@ class PreviewController: NSViewController, QLPreviewingController {
         // Full-screen Quick Look hosts the preview in a vibrantDark window, which the
         // web view would inherit: prefers-color-scheme: dark, even in Light Mode.
         // Pin it to the system's appearance instead, and follow that as it changes.
-        appearanceObserver = NSApplication.shared.observe(\.effectiveAppearance, options: [.initial]) { [weak self] app, _ in
+        appearanceObserver = NSApplication.shared.observe(\.effectiveAppearance,
+                                                          options: [.initial]) { [weak self] app, _ in
             self?.view.appearance = app.effectiveAppearance
         }
 
@@ -62,7 +63,9 @@ class PreviewController: NSViewController, QLPreviewingController {
             }
         }
         controller.readFile = { [weak self] url, completion in
-            guard let self, let document = self.controller.documentURL else { return completion(.failure(.helperDidntAnswer)) }
+            guard let self, let document = self.controller.documentURL else {
+                return completion(.failure(.helperDidntAnswer))
+            }
             self.call(failure: .failure(.helperDidntAnswer), completion: completion) { service, reply in
                 service.readFile(at: url.path, previewing: document.path) { text, encoding, failure in
                     if let text {
@@ -79,7 +82,8 @@ class PreviewController: NSViewController, QLPreviewingController {
                 return completion(.failed(.helperDidntAnswer))
             }
             self.call(failure: .failed(.helperDidntAnswer), completion: completion) { service, reply in
-                service.toggleCheckbox(at: url.path, offset: offset, checked: checked, previewing: document.path) { outcome, failure in
+                service.toggleCheckbox(at: url.path, offset: offset, checked: checked,
+                                       previewing: document.path) { outcome, failure in
                     reply(CheckboxToggleResult(outcome: outcome, reason: failure))
                 }
             }

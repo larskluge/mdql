@@ -7,7 +7,10 @@ final class AccessPolicyTests: XCTestCase {
     // MARK: - Opening URLs
 
     func testAllowedSchemesOpen() throws {
-        for string in ["http://example.com/", "https://example.com/a?b=c", "mailto:someone@example.com", "HTTPS://example.com/"] {
+        let allowed = [
+            "http://example.com/", "https://example.com/a?b=c", "mailto:someone@example.com", "HTTPS://example.com/"
+        ]
+        for string in allowed {
             XCTAssertNoThrow(try AccessPolicy.checkOpening(XCTUnwrap(URL(string: string))), string)
         }
     }
@@ -118,7 +121,7 @@ let refusedURLs = [
     "smb://server/share",
     "javascript:alert(1)",
     "x-custom-app://do/something",
-    "ftp://example.com/file",
+    "ftp://example.com/file"
 ]
 
 // MARK: - Shared file helpers

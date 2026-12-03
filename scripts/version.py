@@ -50,7 +50,7 @@ class Version:
     patch: int
 
     @classmethod
-    def parse(cls, text: str) -> "Version":
+    def parse(cls, text: str) -> Version:
         m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", text.strip())
         if not m:
             raise ValueError(f"not a three-part version: {text!r}")
@@ -59,7 +59,7 @@ class Version:
     def __str__(self) -> str:
         return f"{self.major}.{self.minor}.{self.patch}"
 
-    def bumped(self, level: str) -> "Version":
+    def bumped(self, level: str) -> Version:
         if level == "minor":
             return Version(self.major, self.minor + 1, 0)
         if level == "patch":
@@ -157,7 +157,9 @@ def commits_since(root: Path, tag: str, ref: str = "HEAD") -> list[Commit]:
     #14 from …` carries no prefix and would otherwise count as a patch on top of
     the commits it brings in, which are counted already.
     """
-    raw = _git(root, "log", "--no-merges", "--reverse", "--format=%H%x00%s", f"{tag}..{ref}")
+    raw = _git(
+        root, "log", "--no-merges", "--reverse", "--format=%H%x00%s", f"{tag}..{ref}"
+    )
     commits = []
     for line in raw.splitlines():
         if line:
@@ -221,6 +223,7 @@ def explain(reading: Reading) -> str:
 
 # ---- the build --------------------------------------------------------------
 
+
 # What the `mdql-version` target writes and every Stamp version phase reads:
 # the version, the build number and the badge, one per line.
 def stamp_text(reading: Reading) -> str:
@@ -251,7 +254,9 @@ def check_app(app: Path, reading: Reading) -> list[str]:
     """
     problems = []
     for name, sub in BUNDLES:
-        plist = app / sub / "Contents/Info.plist" if sub else app / "Contents/Info.plist"
+        plist = (
+            app / sub / "Contents/Info.plist" if sub else app / "Contents/Info.plist"
+        )
         try:
             with open(plist, "rb") as f:
                 info = plistlib.load(f)
@@ -272,7 +277,10 @@ def check_app(app: Path, reading: Reading) -> list[str]:
     else:
         # The dirty mark is the tree's state when the build read it, which may
         # since have changed; the version and the commit may not.
-        wanted = re.compile(rf"{re.escape(str(reading.version))} \({re.escape(reading.short)}(-dirty)?\)")
+        wanted = re.compile(
+            rf"{re.escape(str(reading.version))} "
+            rf"\({re.escape(reading.short)}(-dirty)?\)"
+        )
         if not wanted.fullmatch(badge):
             problems.append(f"version.txt reads {badge!r}, not {reading.badge!r}")
     return problems
@@ -283,10 +291,16 @@ def main(argv=None) -> int:
         prog="version", description="Print mdql's version, computed from git history."
     )
     what = parser.add_mutually_exclusive_group()
-    what.add_argument("--build", action="store_true", help="print the build number instead")
+    what.add_argument(
+        "--build", action="store_true", help="print the build number instead"
+    )
     what.add_argument("--explain", action="store_true", help="show how history reads")
-    what.add_argument("--write", metavar="FILE", type=Path, help="write the build phases' stamp file")
-    what.add_argument("--check", metavar="APP", type=Path, help="check a built mdql.app carries it")
+    what.add_argument(
+        "--write", metavar="FILE", type=Path, help="write the build phases' stamp file"
+    )
+    what.add_argument(
+        "--check", metavar="APP", type=Path, help="check a built mdql.app carries it"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -298,7 +312,10 @@ def main(argv=None) -> int:
                     f"{args.check} does not carry {reading.version} (build "
                     f"{reading.build}) throughout:\n  " + "\n  ".join(problems)
                 )
-            print(f"version: {args.check} carries {reading.version} (build {reading.build}), badge {reading.badge!r}")
+            print(
+                f"version: {args.check} carries {reading.version} "
+                f"(build {reading.build}), badge {reading.badge!r}"
+            )
         elif args.write:
             write_stamp(reading, args.write)
         elif args.explain:

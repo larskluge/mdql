@@ -49,7 +49,8 @@ class Screenshotter: NSObject, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         // The load event waits for the Mermaid runtime's script but not for the
         // diagrams it draws: wait for those too, on a page that has any.
-        webView.callAsyncJavaScript("await window.__mdqlDiagramsSettled;", arguments: [:], in: nil, in: .page) { result in
+        webView.callAsyncJavaScript("await window.__mdqlDiagramsSettled;", arguments: [:],
+                                    in: nil, in: .page) { result in
             if case .failure(let error) = result {
                 fputs("Waiting for diagrams failed: \(error.localizedDescription)\n", stderr)
                 exit(1)

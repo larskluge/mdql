@@ -92,11 +92,15 @@ final class OpenURLServiceTests: XCTestCase {
         let folder = try makeFolder()
         let document = try write("- [ ] task\n", to: folder.appendingPathComponent("one.md"))
         try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: document.path)
-        addTeardownBlock { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: document.path) }
+        addTeardownBlock {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: document.path)
+        }
 
         var reply: (CheckboxToggleOutcome, String?)?
         let done = expectation(description: "toggleCheckbox replied")
-        OpenURLService().toggleCheckbox(at: document.path, offset: 3, checked: true, previewing: document.path) { outcome, reason in
+        OpenURLService().toggleCheckbox(
+            at: document.path, offset: 3, checked: true, previewing: document.path
+        ) { outcome, reason in
             reply = (outcome, reason)
             done.fulfill()
         }
@@ -136,7 +140,11 @@ final class OpenURLServiceTests: XCTestCase {
     /// Checks the task `url` starts with, `- [ ] task`, whose marker is byte 3.
     private func toggle(_ url: URL, previewing document: URL) throws -> Bool {
         try reply { done in
-            OpenURLService().toggleCheckbox(at: url.path, offset: 3, checked: true, previewing: document.path) { outcome, _ in done(outcome == .toggled) }
+            OpenURLService().toggleCheckbox(
+                at: url.path, offset: 3, checked: true, previewing: document.path
+            ) { outcome, _ in
+                done(outcome == .toggled)
+            }
         }
     }
 

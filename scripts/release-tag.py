@@ -11,9 +11,9 @@ One commit, `chore(release): <version>`, holding CHANGELOG.md alone, and one
 annotated tag on it. `chore` is a quiet type, so the commit leaves the computed
 version where it was. It pushes nothing.
 
-    python3 scripts/release-tag.py --dry-run   # the section and the tag, written nowhere
-    python3 scripts/release-tag.py             # write, commit, tag
-    python3 scripts/release-tag.py --major 1   # the release that makes it 1.0.0
+    python3 scripts/release-tag.py --dry-run  # the section and the tag, written nowhere
+    python3 scripts/release-tag.py            # write, commit, tag
+    python3 scripts/release-tag.py --major 1  # the release that makes it 1.0.0
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from version import (  # noqa: E402  (the path above is what finds it)
+from version import (  # the path above is what finds it
     MINOR_TYPES,
     QUIET_TYPES,
     TAG_PREFIX,
@@ -71,7 +71,9 @@ def summary(subject: str) -> str:
     return _PR_SUFFIX.sub("", _PREFIX.sub("", subject, count=1)).strip()
 
 
-def render_release(version: Version, date: str, commits, note: str | None = None) -> str:
+def render_release(
+    version: Version, date: str, commits, note: str | None = None
+) -> str:
     """One release's section: a heading, then each commit under its heading.
 
     `commits` oldest first; listed newest first under each heading. `note` is
@@ -146,10 +148,17 @@ def _roll_back(root: Path, head: str, path: Path, original: bytes | None) -> Non
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="release-tag", description=__doc__.splitlines()[0])
-    parser.add_argument("--dry-run", action="store_true", help="print the plan, write nothing")
+    parser = argparse.ArgumentParser(
+        prog="release-tag", description=__doc__.splitlines()[0]
+    )
     parser.add_argument(
-        "--major", type=int, metavar="N", help="release as N.0.0 (only when Lars asks for it)"
+        "--dry-run", action="store_true", help="print the plan, write nothing"
+    )
+    parser.add_argument(
+        "--major",
+        type=int,
+        metavar="N",
+        help="release as N.0.0 (only when Lars asks for it)",
     )
     args = parser.parse_args(argv)
 
@@ -167,8 +176,8 @@ def main(argv=None) -> int:
             dirty = _git(root, "status", "--porcelain", "--", CHANGELOG).strip()
             if dirty:
                 raise VersionError(
-                    f"a release commits {CHANGELOG}, and git reports it modified, staged "
-                    f"or untracked — commit it or move it aside first:\n{dirty}"
+                    f"a release commits {CHANGELOG}, and git reports it modified, "
+                    f"staged or untracked — commit it or move it aside first:\n{dirty}"
                 )
         reading = read(root)
         if reading.dirty and not args.dry_run:
@@ -201,8 +210,14 @@ def main(argv=None) -> int:
         changelog = path.read_text() if path.exists() else ""
         previous = previous_release(changelog)
         commits = _commits_for(root, previous)
-        note = f"No user-visible changes; the major moved to {version.major}." if args.major else None
-        section = render_release(version, datetime.date.today().isoformat(), commits, note)
+        note = (
+            f"No user-visible changes; the major moved to {version.major}."
+            if args.major
+            else None
+        )
+        section = render_release(
+            version, datetime.date.today().isoformat(), commits, note
+        )
 
         since = f"since {previous}" if previous else "from the first commit"
         print(f"mdql: release {version}, {len(commits)} commits {since}\n")
@@ -228,12 +243,15 @@ def main(argv=None) -> int:
                 _roll_back(root, head, path, original)
             except VersionError as undo:
                 raise VersionError(
-                    f"{exc}\nUndoing it failed too, so the release is half-written: {undo}\n"
-                    f"HEAD was {head[:7]}; `git reset --hard {head[:7]}` puts it back."
+                    f"{exc}\nUndoing it failed too, so the release is half-written: "
+                    f"{undo}\nHEAD was {head[:7]}; "
+                    f"`git reset --hard {head[:7]}` puts it back."
                 ) from exc
             if not isinstance(exc, VersionError):
                 raise
-            raise VersionError(f"{exc}\nUndone: HEAD and {CHANGELOG} are as they were.") from exc
+            raise VersionError(
+                f"{exc}\nUndone: HEAD and {CHANGELOG} are as they were."
+            ) from exc
     except VersionError as exc:
         print(f"release-tag: {exc}", file=sys.stderr)
         return 1

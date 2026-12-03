@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""The version calculator's suite. `python3 -m unittest discover -s scripts -p 'test_*.py'`."""
+"""The version calculator's suite.
+
+`python3 -m unittest discover -s scripts -p 'test_*.py'`.
+"""
 
 import contextlib
 import io
@@ -65,12 +68,18 @@ class LevelTests(unittest.TestCase):
         self.assertEqual(level_for("feat(preview): render task lists"), "minor")
 
     def test_fix_and_perf_are_patches(self):
-        self.assertEqual(level_for("fix: make install restarts every running viewer"), "patch")
-        self.assertEqual(level_for("perf: the preview no longer re-parses on scroll"), "patch")
+        self.assertEqual(
+            level_for("fix: make install restarts every running viewer"), "patch"
+        )
+        self.assertEqual(
+            level_for("perf: the preview no longer re-parses on scroll"), "patch"
+        )
 
     def test_quiet_types_move_nothing(self):
         for kind in ("chore", "docs", "ci", "test", "build", "refactor", "style"):
-            self.assertEqual(level_for(f"{kind}: something users never see"), "none", kind)
+            self.assertEqual(
+                level_for(f"{kind}: something users never see"), "none", kind
+            )
 
     def test_an_unprefixed_subject_is_a_patch(self):
         self.assertEqual(level_for("Checkbox toggles flip the right task"), "patch")
@@ -91,17 +100,22 @@ class AdvanceTests(unittest.TestCase):
         self.assertEqual(advance(self.BASE, []), self.BASE)
 
     def test_each_fix_is_one_patch(self):
-        self.assertEqual(advance(self.BASE, ["fix: a", "perf: b", "Polish c"]), Version(0, 2, 9))
+        self.assertEqual(
+            advance(self.BASE, ["fix: a", "perf: b", "Polish c"]), Version(0, 2, 9)
+        )
 
     def test_feat_then_fix_is_the_first_patch_of_the_new_minor(self):
         self.assertEqual(advance(self.BASE, ["feat: a", "fix: b"]), Version(0, 3, 1))
 
     def test_fix_then_feat_resets_the_patch(self):
-        self.assertEqual(advance(self.BASE, ["fix: a", "fix: b", "feat: c"]), Version(0, 3, 0))
+        self.assertEqual(
+            advance(self.BASE, ["fix: a", "fix: b", "feat: c"]), Version(0, 3, 0)
+        )
 
     def test_quiet_commits_move_nothing_wherever_they_fall(self):
         self.assertEqual(
-            advance(self.BASE, ["docs: a", "fix: b", "chore: c", "test: d"]), Version(0, 2, 7)
+            advance(self.BASE, ["docs: a", "fix: b", "chore: c", "test: d"]),
+            Version(0, 2, 7),
         )
 
 
@@ -134,7 +148,11 @@ class RepositoryTests(unittest.TestCase):
 
     def git(self, *args, cwd=None) -> str:
         return subprocess.run(
-            ["git", *args], cwd=cwd or self.root, check=True, capture_output=True, text=True
+            ["git", *args],
+            cwd=cwd or self.root,
+            check=True,
+            capture_output=True,
+            text=True,
         ).stdout
 
     def commit(self, *subjects, body="") -> None:
@@ -172,14 +190,14 @@ class RepositoryTests(unittest.TestCase):
     def test_every_kind_of_commit_after_the_baseline(self):
         self.tag("v0.2.6")
         self.commit(
-            "fix: a",            # 0.2.7
-            "docs: b",           # 0.2.7
-            "perf: c",           # 0.2.8
-            "Unprefixed d",      # 0.2.9
-            "feat: e",           # 0.3.0
-            "ci: f",             # 0.3.0
-            "fix: g",            # 0.3.1
-            "refactor: h",       # 0.3.1
+            "fix: a",  # 0.2.7
+            "docs: b",  # 0.2.7
+            "perf: c",  # 0.2.8
+            "Unprefixed d",  # 0.2.9
+            "feat: e",  # 0.3.0
+            "ci: f",  # 0.3.0
+            "fix: g",  # 0.3.1
+            "refactor: h",  # 0.3.1
         )
         self.assertEqual(self.version(), "0.3.1")
 
@@ -195,7 +213,9 @@ class RepositoryTests(unittest.TestCase):
 
     def test_a_breaking_footer_or_a_bang_infers_no_major(self):
         self.tag("v0.2.6")
-        self.commit("feat!: the bridge changed", body="BREAKING CHANGE: the old one is gone")
+        self.commit(
+            "feat!: the bridge changed", body="BREAKING CHANGE: the old one is gone"
+        )
         self.assertEqual(self.version(), "0.3.0")
 
     def test_a_merge_counts_its_commits_once_and_itself_not_at_all(self):
@@ -274,7 +294,15 @@ class RepositoryTests(unittest.TestCase):
         self.tag("v0.2.6")
         self.commit("fix: a", "fix: b")
         shallow = self.base / "shallow"
-        self.git("clone", "--quiet", "--depth", "1", f"file://{self.root}", str(shallow), cwd=self.base)
+        self.git(
+            "clone",
+            "--quiet",
+            "--depth",
+            "1",
+            f"file://{self.root}",
+            str(shallow),
+            cwd=self.base,
+        )
         with self.assertRaises(VersionError) as raised:
             read(shallow)
         self.assertIn("shallow", str(raised.exception))
@@ -351,7 +379,10 @@ class StampScriptTests(unittest.TestCase):
 
     def stamp_version(self, *args):
         return subprocess.run(
-            [str(SCRIPTS / "stamp-version.sh"), *map(str, args)], capture_output=True, text=True
+            [str(SCRIPTS / "stamp-version.sh"), *map(str, args)],
+            capture_output=True,
+            text=True,
+            check=False,
         )
 
     def info(self):
@@ -367,7 +398,9 @@ class StampScriptTests(unittest.TestCase):
         self.assertEqual(info["CFBundleIdentifier"], "com.mdql.app.test")
 
     def test_it_replaces_what_an_earlier_build_stamped(self):
-        write_plist(self.plist, CFBundleShortVersionString="0.2.6", CFBundleVersion="90")
+        write_plist(
+            self.plist, CFBundleShortVersionString="0.2.6", CFBundleVersion="90"
+        )
         self.stamp_version(self.stamp, self.plist)
         self.assertEqual(self.info()["CFBundleVersion"], "91")
 
@@ -409,9 +442,13 @@ class CheckAppTests(unittest.TestCase):
     def build(self, version, build, appex_build=None, badge="0.2.7 (a1b2c3d)"):
         for sub in ("", APPEX, XPC):
             write_plist(
-                self.app / sub / "Contents/Info.plist" if sub else self.app / "Contents/Info.plist",
+                self.app / sub / "Contents/Info.plist"
+                if sub
+                else self.app / "Contents/Info.plist",
                 CFBundleShortVersionString=version,
-                CFBundleVersion=appex_build if (sub == APPEX and appex_build) else build,
+                CFBundleVersion=appex_build
+                if (sub == APPEX and appex_build)
+                else build,
             )
         (self.app / BADGE).parent.mkdir(parents=True, exist_ok=True)
         (self.app / BADGE).write_text(badge + "\n")
@@ -426,20 +463,24 @@ class CheckAppTests(unittest.TestCase):
     def test_an_appex_that_disagrees_with_its_app_is_named(self):
         self.build(version="0.2.7", build="91", appex_build="90")
         self.assertEqual(
-            check_app(self.app, READING), ["mdqlPreview.appex: CFBundleVersion is '90', not '91'"]
+            check_app(self.app, READING),
+            ["mdqlPreview.appex: CFBundleVersion is '90', not '91'"],
         )
 
     def test_a_build_of_another_version_is_named_in_every_bundle(self):
         self.build(version="0.2.6", build="91", badge="0.2.6 (a1b2c3d)")
         problems = check_app(self.app, READING)
         self.assertEqual(len(problems), 4, problems)
-        self.assertTrue(problems[0].startswith("mdql.app: CFBundleShortVersionString is '0.2.6'"))
+        self.assertTrue(
+            problems[0].startswith("mdql.app: CFBundleShortVersionString is '0.2.6'")
+        )
         self.assertIn("version.txt reads", problems[3])
 
     def test_a_badge_of_another_commit_is_refused(self):
         self.build(version="0.2.7", build="91", badge="0.2.7 (fffffff)")
         self.assertEqual(
-            check_app(self.app, READING), ["version.txt reads '0.2.7 (fffffff)', not '0.2.7 (a1b2c3d)'"]
+            check_app(self.app, READING),
+            ["version.txt reads '0.2.7 (fffffff)', not '0.2.7 (a1b2c3d)'"],
         )
 
     def test_a_bundle_with_no_info_plist_is_named(self):
@@ -466,7 +507,8 @@ class ProjectTests(unittest.TestCase):
 
     def target(self, name: str) -> str:
         m = re.search(
-            rf"^\t\t(\w+) /\* {re.escape(name)} \*/ = {{\n\t\t\tisa = PBX(Native|Aggregate)Target;",
+            rf"^\t\t(\w+) /\* {re.escape(name)} \*/ = {{\n"
+            r"\t\t\tisa = PBX(Native|Aggregate)Target;",
             self.pbxproj,
             re.MULTILINE,
         )
@@ -475,11 +517,19 @@ class ProjectTests(unittest.TestCase):
 
     def test_no_version_is_stored_in_the_project(self):
         self.assertIsNone(
-            re.search(r"^\s*(MARKETING_VERSION|CURRENT_PROJECT_VERSION) = ", self.pbxproj, re.MULTILINE)
+            re.search(
+                r"^\s*(MARKETING_VERSION|CURRENT_PROJECT_VERSION) = ",
+                self.pbxproj,
+                re.MULTILINE,
+            )
         )
 
     def test_no_info_plist_carries_a_version_of_its_own(self):
-        for plist in ("mdql/Info.plist", "mdqlPreview/Info.plist", "mdql-open-url/Info.plist"):
+        for plist in (
+            "mdql/Info.plist",
+            "mdqlPreview/Info.plist",
+            "mdql-open-url/Info.plist",
+        ):
             text = (REPO / plist).read_text()
             self.assertNotIn("CFBundleShortVersionString", text, plist)
             self.assertNotIn("<key>CFBundleVersion</key>", text, plist)
@@ -496,7 +546,8 @@ class ProjectTests(unittest.TestCase):
         dependency_ids = {
             m.group(1)
             for m in re.finditer(
-                r"^\t\t(\w+) /\* PBXTargetDependency \*/ = \{\n\t\t\tisa = PBXTargetDependency;\n"
+                r"^\t\t(\w+) /\* PBXTargetDependency \*/ = \{\n"
+                r"\t\t\tisa = PBXTargetDependency;\n"
                 r"\t\t\ttarget = \w+ /\* mdql-version \*/;",
                 self.pbxproj,
                 re.MULTILINE,
@@ -506,7 +557,9 @@ class ProjectTests(unittest.TestCase):
             with self.subTest(target=name):
                 target = self.target(name)
                 deps = set(re.findall(r"(\w+) /\* PBXTargetDependency \*/", target))
-                self.assertTrue(deps & dependency_ids, f"{name} does not depend on mdql-version")
+                self.assertTrue(
+                    deps & dependency_ids, f"{name} does not depend on mdql-version"
+                )
                 (phase,) = re.findall(r"(\w+) /\* Stamp version \*/", target)
                 body = self.block(phase)
                 self.assertIn("alwaysOutOfDate = 1;", body)
@@ -515,7 +568,11 @@ class ProjectTests(unittest.TestCase):
                 self.assertIn("scripts/stamp-version.sh", body)
 
     def test_only_the_extension_writes_the_badge(self):
-        for name, writes in (("mdql", False), ("mdqlPreview", True), ("mdql-open-url", False)):
+        for name, writes in (
+            ("mdql", False),
+            ("mdqlPreview", True),
+            ("mdql-open-url", False),
+        ):
             (phase,) = re.findall(r"(\w+) /\* Stamp version \*/", self.target(name))
             self.assertEqual("version.txt" in self.block(phase), writes, name)
 
@@ -523,8 +580,12 @@ class ProjectTests(unittest.TestCase):
         # The app's Info.plist is processed only once the appex is embedded, so a
         # stamp ahead of the embed is a dependency cycle and the build fails.
         phases = self.target("mdql").split("buildPhases = (")[1].split(");")[0]
-        self.assertLess(phases.index("Embed Foundation Extensions"), phases.index("Stamp version"))
-        self.assertLess(phases.index("Stamp version"), phases.index("Install & Register"))
+        self.assertLess(
+            phases.index("Embed Foundation Extensions"), phases.index("Stamp version")
+        )
+        self.assertLess(
+            phases.index("Stamp version"), phases.index("Install & Register")
+        )
 
 
 if __name__ == "__main__":
